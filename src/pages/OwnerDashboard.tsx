@@ -1299,6 +1299,54 @@ const stripeConnectInstance = useRef(
       }
     };
   }, [experienceImagePreview]);
+
+useEffect(() => {
+  if (
+    stripeSetupState !== "NEEDS_ONBOARDING" ||
+    !showStripeOnboarding
+  ) {
+    return;
+  }
+
+  let cancelled = false;
+
+  const intervalId = window.setInterval(() => {
+    void (async () => {
+      try {
+        const status = await fetchStripeAccountStatus();
+
+        if (cancelled) {
+          return;
+        }
+
+        if (status.ready) {
+          console.log(
+            "Stripe account became ready while onboarding was displayed.",
+          );
+
+          setShowStripeOnboarding(false);
+          setStripeSetupState("ACTIVE");
+
+          await loadDashboard();
+        }
+      } catch (error) {
+        // A temporary status-check failure should not interrupt onboarding.
+        console.warn(
+          "Stripe readiness check temporarily failed:",
+          error,
+        );
+      }
+    })();
+  }, 2000);
+
+  return () => {
+    cancelled = true;
+    window.clearInterval(intervalId);
+  };
+}, [stripeSetupState, showStripeOnboarding]);
+
+
+
 async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
