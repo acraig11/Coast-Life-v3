@@ -702,7 +702,7 @@ function OfferExperiencesContent() {
               onChange={(event) =>
                 setDescription(event.target.value)
               }
-              placeholder="Describe your background, the experience you plan to offer, and what guests can expect."
+              placeholder="Describe the experience you plan to offer, and what guests can expect."
             />
           </label>
 
