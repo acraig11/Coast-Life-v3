@@ -13,6 +13,6 @@ export const stripeApiFunction = defineFunction({
     EMAILJS_TEMPLATE_ID: secret("EMAILJS_TEMPLATE_ID"),
     EMAILJS_PUBLIC_KEY: secret("EMAILJS_PUBLIC_KEY"),
 
-    APP_URL: "https://boat-calendar-stripe.onrender.com",
+    APP_URL: "https://coast-life-v3.onrender.com",
   },
 });
