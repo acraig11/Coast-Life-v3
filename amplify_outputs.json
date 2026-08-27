@@ -1,9 +1,9 @@
 {
   "auth": {
-    "user_pool_id": "us-east-1_a5JfCN0WG",
+    "user_pool_id": "us-east-1_zI2IS3Tpg",
     "aws_region": "us-east-1",
-    "user_pool_client_id": "bq6e6c99ni0iuhsbun6vqk24e",
-    "identity_pool_id": "us-east-1:6e4ebed8-c9d7-4039-a93b-7ad622d9ee68",
+    "user_pool_client_id": "18s0ap2evtsjctuoap9oj5ci6f",
+    "identity_pool_id": "us-east-1:005de4b7-33bd-452b-a93f-0f236c95f0b4",
     "mfa_methods": [],
     "standard_required_attributes": [
       "email"
@@ -26,9 +26,9 @@
     "unauthenticated_identities_enabled": true
   },
   "data": {
-    "url": "https://qckljgbctvfdjm4hbqrms72icm.appsync-api.us-east-1.amazonaws.com/graphql",
+    "url": "https://wdk6symhgvcynlo33x6esn47we.appsync-api.us-east-1.amazonaws.com/graphql",
     "aws_region": "us-east-1",
-    "api_key": "da2-wxr4dc3muvbhnf7nbnxm5tkzci",
+    "api_key": "da2-sweslaaysnctjarvzcbhsdjkmm",
     "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
     "authorization_types": [
       "API_KEY",
@@ -1759,11 +1759,11 @@
   },
   "storage": {
     "aws_region": "us-east-1",
-    "bucket_name": "amplify-coastlifev3-strip-experienceimagesbucket8e-pxvdf7daet16",
+    "bucket_name": "amplify-boatcalendar-stri-experienceimagesbucket8e-vpw2gonktw0e",
     "buckets": [
       {
         "name": "experienceImages",
-        "bucket_name": "amplify-coastlifev3-strip-experienceimagesbucket8e-pxvdf7daet16",
+        "bucket_name": "amplify-boatcalendar-stri-experienceimagesbucket8e-vpw2gonktw0e",
         "aws_region": "us-east-1",
         "paths": {
           "experience-images/${cognito-identity.amazonaws.com:sub}/*": {
@@ -1824,7 +1824,7 @@
   "custom": {
     "API": {
       "stripeRestApi": {
-        "endpoint": "https://3si3bj00e4.execute-api.us-east-1.amazonaws.com/dev/",
+        "endpoint": "https://e8bhn0w6vi.execute-api.us-east-1.amazonaws.com/dev/",
         "region": "us-east-1",
         "apiName": "stripeRestApi"
       }
