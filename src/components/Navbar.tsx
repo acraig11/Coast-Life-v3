@@ -21,7 +21,7 @@ function Navbar() {
     void checkLogin();
 
     const stopListening = Hub.listen("auth", ({ payload }) => {
-      console.log("Navbar auth event:", payload.event);
+      //console.log("Navbar auth event:", payload.event);
 
       switch (payload.event) {
         case "signedIn":

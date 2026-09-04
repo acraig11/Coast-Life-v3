@@ -173,11 +173,11 @@ function Prizes() {
           : "Points loaded, but no matching profile record was found.",
       );
 
-      console.log("Signed-in user:", {
+      /*console.log("Signed-in user:", {
         userId: currentUser.userId,
         email: signedInEmail,
-      });
-      console.log("Matching profile:", latestProfile);
+      });*/
+      //console.log("Matching profile:", latestProfile);
     } catch (error) {
       console.error("Error loading points:", error);
       setStatus("Could not load points.");
@@ -193,7 +193,7 @@ function Prizes() {
     const remainingPoints = availablePoints - prize.pointsNeeded;
     const fullName =
       `${profile.firstName ?? ""} ${profile.lastName ?? ""}`.trim();
-    console.log("emaildata", {
+    /* console.log("emaildata", {
       prize_title: prize.title,
       points_redeemed: prize.pointsNeeded,
       current_points: availablePoints,
@@ -208,7 +208,7 @@ function Prizes() {
       customer_age: profile.age,
       apparel_size: profile.apparelSize,
       apparel_gender: profile.apparelGender,
-    });
+    });*/
     const message = `
 Prize Redemption Request
 
@@ -228,7 +228,7 @@ Age: ${profile.age ?? "Not set"}
 Apparel Size: ${profile.apparelSize ?? "Not set"}
 Apparel Gender: ${profile.apparelGender ?? "Not set"}
 `.trim();
-    console.log("Constructed email message:", message);
+    //console.log("Constructed email message:", message);
     const result = await emailjs.send(
       EMAILJS_SERVICE_ID,
       EMAILJS_TEMPLATE_ID,

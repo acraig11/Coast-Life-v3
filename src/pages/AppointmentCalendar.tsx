@@ -48,8 +48,6 @@ type CalendarEvent = {
   status?: "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELLED" | "BLOCKED" | null;
 };
 
-
-
 function formatDateForStorage(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -75,11 +73,11 @@ function ExperienceImage({
     let isActive = true;
 
     async function loadImage() {
-      console.log("======================================");
-      console.log("EXPERIENCE IMAGE COMPONENT");
-      console.log("EXPERIENCE NAME:", experienceName);
-      console.log("EXPERIENCE IMAGE PATH:", imagePath);
-      console.log("======================================");
+      //console.log("======================================");
+      //console.log("EXPERIENCE IMAGE COMPONENT");
+      //console.log("EXPERIENCE NAME:", experienceName);
+      //console.log("EXPERIENCE IMAGE PATH:", imagePath);
+      //console.log("======================================");
 
       if (!imagePath) {
         console.error("EXPERIENCE HAS NO IMAGE PATH:", experienceName);
@@ -95,7 +93,7 @@ function ExperienceImage({
           },
         });
 
-        console.log("EXPERIENCE IMAGE URL:", result.url.toString());
+        //console.log("EXPERIENCE IMAGE URL:", result.url.toString());
 
         if (isActive) {
           setDisplayUrl(result.url.toString());
@@ -132,7 +130,7 @@ function ExperienceImage({
 }
 
 function AppointmentCalendarContent() {
-  console.log("APPOINTMENT CALENDAR CURRENT VERSION LOADED");
+  //console.log("APPOINTMENT CALENDAR CURRENT VERSION LOADED");
 
   const [searchParams] = useSearchParams();
 
@@ -161,31 +159,28 @@ function AppointmentCalendarContent() {
       setSelectedExperiences([matchingExperience]);
     }
   }, [searchParams]);
-useEffect(() => {
-  const requestedExperienceId =
-    searchParams.get("experienceId")?.trim();
+  useEffect(() => {
+    const requestedExperienceId = searchParams.get("experienceId")?.trim();
 
-  if (!requestedExperienceId || experienceRecords.length === 0) {
-    return;
-  }
+    if (!requestedExperienceId || experienceRecords.length === 0) {
+      return;
+    }
 
-  const matchingExperience = experienceRecords.find(
-    (experience) => experience.id === requestedExperienceId,
-  );
+    const matchingExperience = experienceRecords.find(
+      (experience) => experience.id === requestedExperienceId,
+    );
 
-  if (!matchingExperience) {
-    return;
-  }
+    if (!matchingExperience) {
+      return;
+    }
 
-  // Filter the page to this specific experience.
-  if (matchingExperience.experienceType) {
-    setSelectedExperiences([
-      matchingExperience.experienceType,
-    ]);
-  }
+    // Filter the page to this specific experience.
+    if (matchingExperience.experienceType) {
+      setSelectedExperiences([matchingExperience.experienceType]);
+    }
 
-  setLocationFilter(matchingExperience.location);
-}, [searchParams, experienceRecords]);
+    setLocationFilter(matchingExperience.location);
+  }, [searchParams, experienceRecords]);
   const [selectedExperience, setSelectedExperience] =
     useState<Experience | null>(null);
 
@@ -318,7 +313,7 @@ useEffect(() => {
           status: event.status,
         }));
 
-        console.log("CALENDAR EVENTS FOR SELECTED EXPERIENCE:", events);
+        //console.log("CALENDAR EVENTS FOR SELECTED EXPERIENCE:", events);
 
         setCalendarEvents(events);
       } catch (error) {
@@ -458,11 +453,9 @@ useEffect(() => {
       }
 
       const customerProfile =
-  profileResult.data.find(
-    (profile) =>
-      profile.firstName?.trim() &&
-      profile.lastName?.trim(),
-  ) ?? null;
+        profileResult.data.find(
+          (profile) => profile.firstName?.trim() && profile.lastName?.trim(),
+        ) ?? null;
       if (!customerProfile) {
         throw new Error(
           "Complete your user profile before requesting a booking.",
@@ -511,8 +504,7 @@ useEffect(() => {
       }
 
       const ownerUserId = ownerProfileResult.data?.userId?.trim();
-      const experienceOwnerEmail =
-        ownerProfileResult.data?.email?.trim();
+      const experienceOwnerEmail = ownerProfileResult.data?.email?.trim();
 
       if (!ownerUserId) {
         throw new Error(
@@ -549,13 +541,16 @@ useEffect(() => {
         paymentStatus: "AWAITING_APPROVAL",
       };
 
-      console.log("BOOKING INPUT:", bookingInput);
+      //console.log("BOOKING INPUT:", bookingInput);
 
-      const bookingResult = await client.models.Booking.create(bookingInput as any, {
-        authMode: "apiKey",
-      });
+      const bookingResult = await client.models.Booking.create(
+        bookingInput as any,
+        {
+          authMode: "apiKey",
+        },
+      );
 
-      console.log("BOOKING RESULT:", bookingResult);
+      //console.log("BOOKING RESULT:", bookingResult);
 
       if (bookingResult.errors?.length) {
         throw new Error(
@@ -579,7 +574,7 @@ useEffect(() => {
         title: "Unavailable",
       };
 
-      console.log("CALENDAR INPUT:", calendarInput);
+      //console.log("CALENDAR INPUT:", calendarInput);
 
       const calendarResult = await client.models.ExperienceCalendarEvent.create(
         calendarInput as any,
@@ -588,7 +583,7 @@ useEffect(() => {
         },
       );
 
-      console.log("CALENDAR RESULT:", calendarResult);
+      //console.log("CALENDAR RESULT:", calendarResult);
 
       if (calendarResult.errors?.length) {
         throw new Error(
@@ -626,7 +621,6 @@ useEffect(() => {
             "The initial booking status message was not created.",
           );
         }
-
       } catch (messageError: unknown) {
         console.error(
           "The booking was created, but its initial status message could not be created:",
@@ -653,10 +647,10 @@ useEffect(() => {
           experienceOwnerEmail,
         );
 
-        console.log(
+        /* console.log(
           "Booking request email sent to experience owner:",
           experienceOwnerEmail,
-        );
+        ); */
       } catch (ownerEmailError: unknown) {
         console.error(
           "The booking was created, but the experience owner email notification failed:",
@@ -673,10 +667,10 @@ useEffect(() => {
           appointmentDateTime: appointmentDateTime.toISOString(),
         });
 
-        console.log(
+        /* console.log(
           "Pending booking confirmation email sent to customer:",
           customerEmail,
-        );
+        ); */
       } catch (customerEmailError: unknown) {
         console.error(
           "The booking was created, but the customer pending email notification failed:",
@@ -741,7 +735,6 @@ useEffect(() => {
 
   return (
     <main className="experience-page">
-     
       <section className="experience-header">
         <p className="experience-eyebrow">Experiences</p>
 
@@ -856,8 +849,6 @@ useEffect(() => {
 
                 <div className="experience-card-content">
                   <h2>{experience.name}</h2>
-
-                 
 
                   <p className="experience-location">
                     <span aria-hidden="true">📍</span>

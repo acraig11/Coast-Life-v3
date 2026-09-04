@@ -100,14 +100,14 @@ const navigate = useNavigate();
     let cancelled = false;
 
     async function openPendingConversation() {
-      console.log("=== OPEN PENDING CONVERSATION ===");
-      console.log("targetBookingId =", targetBookingId);
-      console.log(
+      //console.log("=== OPEN PENDING CONVERSATION ===");
+      //console.log("targetBookingId =", targetBookingId);
+      /*console.log(
         "booking exists in current bookings =",
         bookings.some(
           (booking) => booking.id === targetBookingId,
         ),
-      );
+      );*/
 
       await loadBookingMessages(targetBookingId);
 
@@ -121,7 +121,7 @@ const navigate = useNavigate();
             `customer-booking-${targetBookingId}`,
           );
 
-          console.log("bookingCard =", bookingCard);
+         // console.log("bookingCard =", bookingCard);
 
           if (!bookingCard) {
             console.warn(
@@ -144,7 +144,7 @@ const navigate = useNavigate();
             '[data-booking-messages-panel="true"]',
           );
 
-          console.log("messagesPanel =", messagesPanel);
+          //console.log("messagesPanel =", messagesPanel);
 
           messagesPanel?.scrollIntoView({
             behavior: "smooth",
@@ -323,13 +323,13 @@ const navigate = useNavigate();
 
       setProfile(userProfile);
 
-      console.log("Signed-in user:", {
+      /* console.log("Signed-in user:", {
         userId: currentUser.userId,
         email: signedInEmail,
-      });
-      console.log("User point records:", userRecords);
-      console.log("Available points:", points);
-      console.log("Matching profile:", userProfile);
+      });*/
+      //console.log("User point records:", userRecords);
+      //console.log("Available points:", points);
+      //console.log("Matching profile:", userProfile);
 
       if (userProfile) {
         setForm({
@@ -488,10 +488,10 @@ const navigate = useNavigate();
       );
     }
 
-    console.log(
+    /*console.log(
       "OWNER PROFILE SYNCHRONIZED:",
       updateResult.data.id,
-    );
+    );*/
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {

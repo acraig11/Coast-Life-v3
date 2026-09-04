@@ -116,7 +116,7 @@ function FreeMerch() {
         );
       }
 
-      console.log("Validation points loaded from GitHub:", parsed);
+      //console.log("Validation points loaded from GitHub:", parsed);
       setPointsPerValidation(parsed);
       return parsed;
     } catch (error) {

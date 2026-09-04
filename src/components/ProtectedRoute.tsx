@@ -22,16 +22,16 @@ export default function ProtectedRoute({
       try {
         const currentUser = await getCurrentUser();
 
-        console.log("ProtectedRoute authenticated user:", {
+         console.log("ProtectedRoute authenticated user:", {
           userId: currentUser.userId,
           email: currentUser.signInDetails?.loginId,
-        });
+        }); 
 
         if (active) {
           setAuthState("authenticated");
         }
       } catch (error) {
-        console.log("ProtectedRoute: no signed-in user.", error);
+        //console.log("ProtectedRoute: no signed-in user.", error);
 
         if (active) {
           setAuthState("unauthenticated");

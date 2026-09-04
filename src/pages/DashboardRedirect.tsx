@@ -9,8 +9,7 @@ const client = generateClient<Schema>();
 type Destination = "/owner" | "/user" | null;
 
 export default function DashboardRedirect() {
-  const [destination, setDestination] =
-    useState<Destination>(null);
+  const [destination, setDestination] = useState<Destination>(null);
 
   const [error, setError] = useState("");
 
@@ -21,31 +20,25 @@ export default function DashboardRedirect() {
       try {
         const currentUser = await getCurrentUser();
 
-        console.log(
-          "DashboardRedirect - signed in user:",
-          currentUser.userId,
-        );
+        //console.log("DashboardRedirect - signed in user:", currentUser.userId);
 
-        const ownerResult =
-          await client.models.ExperienceOwnerProfile.list({
-            filter: {
-              userId: {
-                eq: currentUser.userId,
-              },
+        const ownerResult = await client.models.ExperienceOwnerProfile.list({
+          filter: {
+            userId: {
+              eq: currentUser.userId,
             },
-          });
+          },
+        });
 
         if (ownerResult.errors?.length) {
           throw new Error(
-            ownerResult.errors
-              .map((error) => error.message)
-              .join(", "),
+            ownerResult.errors.map((error) => error.message).join(", "),
           );
         }
 
         const isOwner = ownerResult.data.length > 0;
 
-        console.log("DashboardRedirect - isOwner:", isOwner);
+        //console.log("DashboardRedirect - isOwner:", isOwner);
 
         if (!isMounted) {
           return;

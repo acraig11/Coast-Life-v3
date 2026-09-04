@@ -87,8 +87,7 @@ const EXPERIENCE_TYPES = [
   "Beach",
 ];
 
-const MODERATOR_USER_ID =
-  "14588428-20f1-706f-f6d7-308f21156444";
+const MODERATOR_USER_ID = "14588428-20f1-706f-f6d7-308f21156444";
 
 /*
  * Prevent React development-mode double effects or overlapping dashboard loads
@@ -323,12 +322,12 @@ function DashboardContent({
   userEmail: string;
 }) {
   const navigate = useNavigate();
-const [showStripeOnboarding, setShowStripeOnboarding] = useState(false);
+  const [showStripeOnboarding, setShowStripeOnboarding] = useState(false);
   const [stripeSetupState, setStripeSetupState] = useState<
     "IDLE" | "CHECKING" | "NEEDS_ONBOARDING" | "ACTIVE" | "ERROR"
   >("IDLE");
   const [stripeSetupError, setStripeSetupError] = useState("");
-  console.log("OWNER DASHBOARD VERSION: PENDING-LIST-2026-07-31");
+  //console.log("OWNER DASHBOARD VERSION: PENDING-LIST-2026-07-31");
 
   const [profile, setProfile] = useState<OwnerProfile | null>(null);
   const [experiences, setexperiences] = useState<Experience[]>([]);
@@ -340,8 +339,9 @@ const [showStripeOnboarding, setShowStripeOnboarding] = useState(false);
     null,
   );
   const [showAllBookings, setShowAllBookings] = useState(false);
-  const [expandedMessagesBookingId, setExpandedMessagesBookingId] =
-    useState<string | null>(null);
+  const [expandedMessagesBookingId, setExpandedMessagesBookingId] = useState<
+    string | null
+  >(null);
   const [bookingMessages, setBookingMessages] = useState<
     Record<string, BookingMessage[]>
   >({});
@@ -351,26 +351,34 @@ const [showStripeOnboarding, setShowStripeOnboarding] = useState(false);
   const [messageDrafts, setMessageDrafts] = useState<Record<string, string>>(
     {},
   );
-  const [loadingMessagesBookingId, setLoadingMessagesBookingId] =
-    useState<string | null>(null);
-  const [sendingMessageBookingId, setSendingMessageBookingId] =
-    useState<string | null>(null);
+  const [loadingMessagesBookingId, setLoadingMessagesBookingId] = useState<
+    string | null
+  >(null);
+  const [sendingMessageBookingId, setSendingMessageBookingId] = useState<
+    string | null
+  >(null);
   const [messageErrors, setMessageErrors] = useState<Record<string, string>>(
     {},
   );
-  const [editingDateBookingId, setEditingDateBookingId] =
-    useState<string | null>(null);
+  const [editingDateBookingId, setEditingDateBookingId] = useState<
+    string | null
+  >(null);
   const [proposedBookingDate, setProposedBookingDate] = useState("");
   const [proposedBookingTime, setProposedBookingTime] = useState("09:00");
-  const [updatingDateBookingId, setUpdatingDateBookingId] =
-    useState<string | null>(null);
-  const [highlightedMessageId, setHighlightedMessageId] =
-    useState<string | null>(null);
+  const [updatingDateBookingId, setUpdatingDateBookingId] = useState<
+    string | null
+  >(null);
+  const [highlightedMessageId, setHighlightedMessageId] = useState<
+    string | null
+  >(null);
   const [showUnreadMessages, setShowUnreadMessages] = useState(false);
-  const [markingMessageReadId, setMarkingMessageReadId] =
-    useState<string | null>(null);
+  const [markingMessageReadId, setMarkingMessageReadId] = useState<
+    string | null
+  >(null);
 
-  const [partnerRequests, setPartnerRequests] = useState<OwnerAccessRequest[]>([]);
+  const [partnerRequests, setPartnerRequests] = useState<OwnerAccessRequest[]>(
+    [],
+  );
   const [partnerRequestHistory, setPartnerRequestHistory] = useState<
     OwnerAccessRequest[]
   >([]);
@@ -379,15 +387,18 @@ const [showStripeOnboarding, setShowStripeOnboarding] = useState(false);
   const [partnerMessagesByRequest, setPartnerMessagesByRequest] = useState<
     Record<string, OwnerAccessMessage[]>
   >({});
-  const [expandedPartnerRequestId, setExpandedPartnerRequestId] =
-    useState<string | null>(null);
+  const [expandedPartnerRequestId, setExpandedPartnerRequestId] = useState<
+    string | null
+  >(null);
   const [partnerMessageDrafts, setPartnerMessageDrafts] = useState<
     Record<string, string>
   >({});
-  const [updatingPartnerRequestId, setUpdatingPartnerRequestId] =
-    useState<string | null>(null);
-  const [sendingPartnerMessageId, setSendingPartnerMessageId] =
-    useState<string | null>(null);
+  const [updatingPartnerRequestId, setUpdatingPartnerRequestId] = useState<
+    string | null
+  >(null);
+  const [sendingPartnerMessageId, setSendingPartnerMessageId] = useState<
+    string | null
+  >(null);
 
   const [ownerAccessStatus, setOwnerAccessStatus] = useState<
     "CHECKING" | "APPROVED" | "PENDING" | "REJECTED" | "NOT_REQUESTED"
@@ -413,267 +424,247 @@ const [showStripeOnboarding, setShowStripeOnboarding] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [showAddexperienceForm, setShowAddexperienceForm] = useState(false);
-  const [editingExperience, setEditingExperience] =
-    useState<Experience | null>(null);
+  const [editingExperience, setEditingExperience] = useState<Experience | null>(
+    null,
+  );
   const [deletingexperienceId, setDeletingexperienceId] = useState<
     string | null
   >(null);
 
   const experienceImageInputRef = useRef<HTMLInputElement>(null);
 
-async function getStripeApiBaseUrl(): Promise<string> {
-  const stripeApi =
-    (outputs as any).custom?.API?.stripeRestApi?.endpoint;
+  async function getStripeApiBaseUrl(): Promise<string> {
+    const stripeApi = (outputs as any).custom?.API?.stripeRestApi?.endpoint;
 
-  if (!stripeApi) {
-    throw new Error(
-      "The Stripe REST API endpoint was not found in amplify_outputs.json.",
-    );
+    if (!stripeApi) {
+      throw new Error(
+        "The Stripe REST API endpoint was not found in amplify_outputs.json.",
+      );
+    }
+
+    return stripeApi.replace(/\/$/, "");
   }
 
-  return stripeApi.replace(/\/$/, "");
-}
+  async function getStripeIdToken(): Promise<string> {
+    const session = await fetchAuthSession();
+    const idToken = session.tokens?.idToken?.toString();
 
-async function getStripeIdToken(): Promise<string> {
-  const session = await fetchAuthSession();
-  const idToken = session.tokens?.idToken?.toString();
+    if (!idToken) {
+      throw new Error("No Cognito ID token was found.");
+    }
 
-  if (!idToken) {
-    throw new Error("No Cognito ID token was found.");
+    return idToken;
   }
 
-  return idToken;
-}
+  async function createConnectedAccountIfNeeded() {
+    const [stripeApi, idToken] = await Promise.all([
+      getStripeApiBaseUrl(),
+      getStripeIdToken(),
+    ]);
 
-async function createConnectedAccountIfNeeded() {
-  const [stripeApi, idToken] = await Promise.all([
-    getStripeApiBaseUrl(),
-    getStripeIdToken(),
-  ]);
-
-  const response = await fetch(
-    `${stripeApi}/create-connected-account`,
-    {
+    const response = await fetch(`${stripeApi}/create-connected-account`, {
       method: "POST",
       headers: {
         Authorization: idToken,
         "Content-Type": "application/json",
       },
-    },
-  );
+    });
 
-  const result = await response.json();
+    const result = await response.json();
 
-  if (!response.ok) {
-    throw new Error(
-      result.message ?? "Could not create Stripe connected account.",
-    );
+    if (!response.ok) {
+      throw new Error(
+        result.message ?? "Could not create Stripe connected account.",
+      );
+    }
+
+    return result;
   }
 
-  return result;
-}
+  async function fetchStripeAccountStatus() {
+    const [stripeApi, idToken] = await Promise.all([
+      getStripeApiBaseUrl(),
+      getStripeIdToken(),
+    ]);
 
-async function fetchStripeAccountStatus() {
-  const [stripeApi, idToken] = await Promise.all([
-    getStripeApiBaseUrl(),
-    getStripeIdToken(),
-  ]);
-
-  const response = await fetch(
-    `${stripeApi}/stripe-account-status`,
-    {
+    const response = await fetch(`${stripeApi}/stripe-account-status`, {
       method: "GET",
       headers: {
         Authorization: idToken,
         "Content-Type": "application/json",
       },
-    },
-  );
+    });
 
-  const result = await response.json();
+    const result = await response.json();
 
-  if (!response.ok) {
-    throw new Error(
-      result.message ?? "Could not check Stripe account status.",
-    );
-  }
-
-  return result as {
-    success?: boolean;
-    hasStripeAccount?: boolean;
-    stripeAccountId?: string | null;
-    detailsSubmitted?: boolean;
-    chargesEnabled?: boolean;
-    payoutsEnabled?: boolean;
-    ready?: boolean;
-  };
-}
-
-async function waitForStripeAccountStatus(
-  attempts = 8,
-  delayMs = 750,
-) {
-  let lastStatus: Awaited<ReturnType<typeof fetchStripeAccountStatus>> | null =
-    null;
-  let lastError: unknown = null;
-
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try {
-      const status = await fetchStripeAccountStatus();
-      lastStatus = status;
-
-      if (status.ready) {
-        return status;
-      }
-    } catch (error: unknown) {
-      lastError = error;
+    if (!response.ok) {
+      throw new Error(
+        result.message ?? "Could not check Stripe account status.",
+      );
     }
 
-    if (attempt < attempts - 1) {
-      await new Promise((resolve) =>
-        window.setTimeout(resolve, delayMs),
+    return result as {
+      success?: boolean;
+      hasStripeAccount?: boolean;
+      stripeAccountId?: string | null;
+      detailsSubmitted?: boolean;
+      chargesEnabled?: boolean;
+      payoutsEnabled?: boolean;
+      ready?: boolean;
+    };
+  }
+
+  async function waitForStripeAccountStatus(attempts = 8, delayMs = 750) {
+    let lastStatus: Awaited<
+      ReturnType<typeof fetchStripeAccountStatus>
+    > | null = null;
+    let lastError: unknown = null;
+
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const status = await fetchStripeAccountStatus();
+        lastStatus = status;
+
+        if (status.ready) {
+          return status;
+        }
+      } catch (error: unknown) {
+        lastError = error;
+      }
+
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, delayMs));
+      }
+    }
+
+    if (lastStatus) {
+      return lastStatus;
+    }
+
+    if (lastError instanceof Error) {
+      throw lastError;
+    }
+
+    throw new Error("Stripe account status could not be loaded.");
+  }
+
+  async function ensureStripeSetup() {
+    if (!profile) {
+      setStripeSetupState("IDLE");
+      setShowStripeOnboarding(false);
+      return;
+    }
+
+    try {
+      setStripeSetupState("CHECKING");
+      setStripeSetupError("");
+
+      let status = await fetchStripeAccountStatus();
+
+      if (!status.hasStripeAccount) {
+        await createConnectedAccountIfNeeded();
+        status = await waitForStripeAccountStatus();
+      }
+
+      if (status.ready) {
+        setShowStripeOnboarding(false);
+        setStripeSetupState("ACTIVE");
+        return;
+      }
+
+      setStripeSetupState("NEEDS_ONBOARDING");
+      setShowStripeOnboarding(true);
+    } catch (error: unknown) {
+      console.error("Could not prepare Stripe setup:", error);
+      setShowStripeOnboarding(false);
+      setStripeSetupState("ERROR");
+      setStripeSetupError(
+        error instanceof Error
+          ? error.message
+          : "Could not prepare Stripe payments.",
       );
     }
   }
 
-  if (lastStatus) {
-    return lastStatus;
-  }
+  async function fetchStripeConnectClientSecret(): Promise<string> {
+    const stripeApi = await getStripeApiBaseUrl();
 
-  if (lastError instanceof Error) {
-    throw lastError;
-  }
+    let lastError: unknown;
 
-  throw new Error("Stripe account status could not be loaded.");
-}
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      try {
+        const idToken = await getStripeIdToken();
 
-async function ensureStripeSetup() {
-  if (!profile) {
-    setStripeSetupState("IDLE");
-    setShowStripeOnboarding(false);
-    return;
-  }
-
-  try {
-    setStripeSetupState("CHECKING");
-    setStripeSetupError("");
-
-    let status = await fetchStripeAccountStatus();
-
-    if (!status.hasStripeAccount) {
-      await createConnectedAccountIfNeeded();
-      status = await waitForStripeAccountStatus();
-    }
-
-    if (status.ready) {
-      setShowStripeOnboarding(false);
-      setStripeSetupState("ACTIVE");
-      return;
-    }
-
-    setStripeSetupState("NEEDS_ONBOARDING");
-    setShowStripeOnboarding(true);
-  } catch (error: unknown) {
-    console.error("Could not prepare Stripe setup:", error);
-    setShowStripeOnboarding(false);
-    setStripeSetupState("ERROR");
-    setStripeSetupError(
-      error instanceof Error
-        ? error.message
-        : "Could not prepare Stripe payments.",
-    );
-  }
-}
-
-async function fetchStripeConnectClientSecret(): Promise<string> {
-  const stripeApi = await getStripeApiBaseUrl();
-
-  let lastError: unknown;
-
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    try {
-      const idToken = await getStripeIdToken();
-
-      const response = await fetch(
-        `${stripeApi}/create-account-session`,
-        {
+        const response = await fetch(`${stripeApi}/create-account-session`, {
           method: "POST",
           headers: {
             Authorization: idToken,
             "Content-Type": "application/json",
           },
-        },
-      );
+        });
 
-      const result = await response.json();
+        const result = await response.json();
 
-      if (!response.ok) {
-        throw new Error(
-          result.message ??
-            "Could not create Stripe onboarding session.",
+        if (!response.ok) {
+          throw new Error(
+            result.message ?? "Could not create Stripe onboarding session.",
+          );
+        }
+
+        if (!result.clientSecret) {
+          throw new Error(
+            "Stripe did not return an account session client secret.",
+          );
+        }
+
+        return result.clientSecret;
+      } catch (error: unknown) {
+        lastError = error;
+
+        console.warn(
+          `Stripe Account Session attempt ${attempt + 1} failed.`,
+          error,
         );
-      }
 
-      if (!result.clientSecret) {
-        throw new Error(
-          "Stripe did not return an account session client secret.",
-        );
-      }
-
-      return result.clientSecret;
-    } catch (error: unknown) {
-      lastError = error;
-
-      console.warn(
-        `Stripe Account Session attempt ${attempt + 1} failed.`,
-        error,
-      );
-
-      if (attempt < 3) {
-        await new Promise((resolve) =>
-          window.setTimeout(resolve, 1000),
-        );
+        if (attempt < 3) {
+          await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        }
       }
     }
-  }
 
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("Could not authenticate Stripe Connect.");
-}
-const stripeConnectInstance = useRef(
-  loadConnectAndInitialize({
-    publishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY,
-    fetchClientSecret: fetchStripeConnectClientSecret,
-  }),
-).current;
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Could not authenticate Stripe Connect.");
+  }
+  const stripeConnectInstance = useRef(
+    loadConnectAndInitialize({
+      publishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY,
+      fetchClientSecret: fetchStripeConnectClientSecret,
+    }),
+  ).current;
   async function loadDashboard() {
-    console.log("loadDashboard started");
+    //console.log("loadDashboard started");
     setIsLoading(true);
     setOwnerAccessStatus("CHECKING");
     setMessage("");
 
     try {
       const currentUser = await getCurrentUser();
-      const moderator =
-        currentUser.userId === MODERATOR_USER_ID;
+      const moderator = currentUser.userId === MODERATOR_USER_ID;
 
       setIsModerator(moderator);
 
-      const accessRequestResult =
-        await client.models.OwnerAccessRequest.list({
-          filter: {
-            applicantUserId: {
-              eq: currentUser.userId,
-            },
+      const accessRequestResult = await client.models.OwnerAccessRequest.list({
+        filter: {
+          applicantUserId: {
+            eq: currentUser.userId,
           },
-        });
+        },
+      });
 
       if (accessRequestResult.errors?.length) {
         throw new Error(
-          accessRequestResult.errors
-            .map((error) => error.message)
-            .join(", "),
+          accessRequestResult.errors.map((error) => error.message).join(", "),
         );
       }
 
@@ -685,28 +676,24 @@ const stripeConnectInstance = useRef(
         )[0] ?? null;
 
       const resolvedAccessStatus:
-        | "APPROVED"
-        | "PENDING"
-        | "REJECTED"
-        | "NOT_REQUESTED" =
-        moderator
-          ? "APPROVED"
-          : !latestAccessRequest
-            ? "NOT_REQUESTED"
-            : latestAccessRequest.status === "APPROVED"
-              ? "APPROVED"
-              : latestAccessRequest.status === "REJECTED"
-                ? "REJECTED"
-                : "PENDING";
+        "APPROVED" | "PENDING" | "REJECTED" | "NOT_REQUESTED" = moderator
+        ? "APPROVED"
+        : !latestAccessRequest
+          ? "NOT_REQUESTED"
+          : latestAccessRequest.status === "APPROVED"
+            ? "APPROVED"
+            : latestAccessRequest.status === "REJECTED"
+              ? "REJECTED"
+              : "PENDING";
 
       setOwnerAccessStatus(resolvedAccessStatus);
 
-      console.log("OWNER ACCESS CHECK:", {
+      /*console.log("OWNER ACCESS CHECK:", {
         userId: currentUser.userId,
         isModerator: moderator,
         latestAccessRequest,
         resolvedAccessStatus,
-      });
+      });*/
 
       if (resolvedAccessStatus !== "APPROVED") {
         setProfile(null);
@@ -720,8 +707,7 @@ const stripeConnectInstance = useRef(
         return;
       }
 
-      const profileResult =
-        await client.models.ExperienceOwnerProfile.list();
+      const profileResult = await client.models.ExperienceOwnerProfile.list();
 
       if (profileResult.errors?.length) {
         throw new Error(
@@ -740,10 +726,10 @@ const stripeConnectInstance = useRef(
         latestAccessRequest?.status === "APPROVED"
       ) {
         if (ownerProfileCreationInProgress.has(currentUser.userId)) {
-          console.log(
+          /*console.log(
             "Owner profile creation is already in progress for this user.",
             currentUser.userId,
-          );
+          );*/
 
           for (let attempt = 0; attempt < 20 && !currentProfile; attempt += 1) {
             await new Promise((resolve) => window.setTimeout(resolve, 100));
@@ -791,10 +777,10 @@ const stripeConnectInstance = useRef(
             currentProfile = latestProfileResult.data[0] ?? null;
 
             if (!currentProfile) {
-              console.log(
+              /*console.log(
                 "No owner profile found. Creating one from the approved partner request.",
                 latestAccessRequest,
-              );
+              );*/
 
               const createProfileResult =
                 await client.models.ExperienceOwnerProfile.create({
@@ -846,9 +832,9 @@ const stripeConnectInstance = useRef(
         }
       }
 
-      console.log("SIGNED-IN USER ID:", currentUser.userId);
-      console.log("ALL OWNER PROFILES:", profileResult.data);
-      console.log("MATCHED OWNER PROFILE:", currentProfile);
+      //console.log("SIGNED-IN USER ID:", currentUser.userId);
+      //console.log("ALL OWNER PROFILES:", profileResult.data);
+      //console.log("MATCHED OWNER PROFILE:", currentProfile);
 
       setProfile(currentProfile);
 
@@ -905,9 +891,7 @@ const stripeConnectInstance = useRef(
 
       if (bookingMessageResult.errors?.length) {
         throw new Error(
-          bookingMessageResult.errors
-            .map((error) => error.message)
-            .join(", "),
+          bookingMessageResult.errors.map((error) => error.message).join(", "),
         );
       }
 
@@ -923,9 +907,7 @@ const stripeConnectInstance = useRef(
         );
       }
 
-      const sortedPartnerRequestHistory = [
-        ...partnerRequestResult.data,
-      ].sort(
+      const sortedPartnerRequestHistory = [...partnerRequestResult.data].sort(
         (first, second) =>
           new Date(second.createdAt).getTime() -
           new Date(first.createdAt).getTime(),
@@ -989,7 +971,7 @@ const stripeConnectInstance = useRef(
         const stripeStatus = await fetchStripeAccountStatus();
 
         if (!stripeStatus.ready) {
-          console.log(
+          /*console.log(
             "Stripe onboarding is not complete. Initial experience creation is being deferred.",
             {
               ownerProfileId: currentProfile.id,
@@ -998,189 +980,189 @@ const stripeConnectInstance = useRef(
               chargesEnabled: stripeStatus.chargesEnabled ?? false,
               payoutsEnabled: stripeStatus.payoutsEnabled ?? false,
             },
-          );
+          );*/
         } else {
-        const initialExperienceType =
-          latestAccessRequest.experienceTypes?.[0]?.trim() ?? "";
+          const initialExperienceType =
+            latestAccessRequest.experienceTypes?.[0]?.trim() ?? "";
 
-        const initialExperienceLocation =
-          latestAccessRequest.experienceLocation?.trim() ?? "";
+          const initialExperienceLocation =
+            latestAccessRequest.experienceLocation?.trim() ?? "";
 
-        const initialExperienceName =
-          latestAccessRequest.businessName?.trim() ||
-          (initialExperienceType
-            ? `${latestAccessRequest.applicantName}'s ${initialExperienceType} Experience`
-            : "");
+          const initialExperienceName =
+            latestAccessRequest.businessName?.trim() ||
+            (initialExperienceType
+              ? `${latestAccessRequest.applicantName}'s ${initialExperienceType} Experience`
+              : "");
 
-        const normalizedType = initialExperienceType.toLowerCase();
-        const normalizedLocation = initialExperienceLocation.toLowerCase();
-        const normalizedName = initialExperienceName.toLowerCase();
+          const normalizedType = initialExperienceType.toLowerCase();
+          const normalizedLocation = initialExperienceLocation.toLowerCase();
+          const normalizedName = initialExperienceName.toLowerCase();
 
-        const existingInitialExperience = allExperiences.find(
-          (experience) =>
-            experience.ownerProfileId === currentProfile.id &&
-            (experience.experienceType?.trim().toLowerCase() ?? "") ===
-              normalizedType &&
-            experience.location.trim().toLowerCase() === normalizedLocation &&
-            experience.name.trim().toLowerCase() === normalizedName,
-        );
-
-        if (existingInitialExperience) {
-          console.log(
-            "Initial approved experience already exists. Skipping creation:",
-            existingInitialExperience,
+          const existingInitialExperience = allExperiences.find(
+            (experience) =>
+              experience.ownerProfileId === currentProfile.id &&
+              (experience.experienceType?.trim().toLowerCase() ?? "") ===
+                normalizedType &&
+              experience.location.trim().toLowerCase() === normalizedLocation &&
+              experience.name.trim().toLowerCase() === normalizedName,
           );
-        } else if (
-          initialExperienceCreationInProgress.has(latestAccessRequest.id)
-        ) {
-          console.log(
-            "Initial experience creation is already in progress for this approved request. Skipping duplicate create.",
-            latestAccessRequest.id,
-          );
-        } else if (!initialExperienceType) {
-          console.warn(
-            "Approved partner request does not contain an experience type. The initial experience was not created.",
-          );
-        } else if (!initialExperienceLocation) {
-          console.warn(
-            "Approved partner request does not contain an experience location. The initial experience was not created.",
-          );
-        } else {
-          initialExperienceCreationInProgress.add(latestAccessRequest.id);
 
-          try {
-            /*
-             * Re-read this owner's experiences immediately before creating.
-             * This catches a record created by another dashboard load that
-             * completed after the original Experience.list() call.
-             */
-            const latestOwnerExperienceResult =
-              await client.models.Experience.list();
+          if (existingInitialExperience) {
+            /*console.log(
+              "Initial approved experience already exists. Skipping creation:",
+              existingInitialExperience,
+            ); */
+          } else if (
+            initialExperienceCreationInProgress.has(latestAccessRequest.id)
+          ) {
+            /*console.log(
+              "Initial experience creation is already in progress for this approved request. Skipping duplicate create.",
+              latestAccessRequest.id,
+            ); */
+          } else if (!initialExperienceType) {
+            console.warn(
+              "Approved partner request does not contain an experience type. The initial experience was not created.",
+            );
+          } else if (!initialExperienceLocation) {
+            console.warn(
+              "Approved partner request does not contain an experience location. The initial experience was not created.",
+            );
+          } else {
+            initialExperienceCreationInProgress.add(latestAccessRequest.id);
 
-            if (latestOwnerExperienceResult.errors?.length) {
-              throw new Error(
-                latestOwnerExperienceResult.errors
-                  .map((error) => error.message)
-                  .join(", "),
-              );
-            }
+            try {
+              /*
+               * Re-read this owner's experiences immediately before creating.
+               * This catches a record created by another dashboard load that
+               * completed after the original Experience.list() call.
+               */
+              const latestOwnerExperienceResult =
+                await client.models.Experience.list();
 
-            const duplicateFoundImmediatelyBeforeCreate =
-              latestOwnerExperienceResult.data.some(
-                (experience) =>
-                  experience.ownerProfileId === currentProfile.id &&
-                  (experience.experienceType?.trim().toLowerCase() ?? "") ===
-                    normalizedType &&
-                  experience.location.trim().toLowerCase() ===
-                    normalizedLocation &&
-                  experience.name.trim().toLowerCase() === normalizedName,
-              );
+              if (latestOwnerExperienceResult.errors?.length) {
+                throw new Error(
+                  latestOwnerExperienceResult.errors
+                    .map((error) => error.message)
+                    .join(", "),
+                );
+              }
 
-            if (duplicateFoundImmediatelyBeforeCreate) {
-              console.log(
-                "Initial approved experience was created by another dashboard load. Skipping duplicate create.",
-              );
+              const duplicateFoundImmediatelyBeforeCreate =
+                latestOwnerExperienceResult.data.some(
+                  (experience) =>
+                    experience.ownerProfileId === currentProfile.id &&
+                    (experience.experienceType?.trim().toLowerCase() ?? "") ===
+                      normalizedType &&
+                    experience.location.trim().toLowerCase() ===
+                      normalizedLocation &&
+                    experience.name.trim().toLowerCase() === normalizedName,
+                );
 
-              allExperiences = [...latestOwnerExperienceResult.data];
-            } else {
-              console.log(
-                "Creating the approved owner's initial experience from the partner request:",
-                {
-                  ownerProfileId: currentProfile.id,
-                  requestId: latestAccessRequest.id,
-                  name: initialExperienceName,
-                  experienceType: initialExperienceType,
-                  location: initialExperienceLocation,
-                  estimatedPrice:
-                    latestAccessRequest.estimatedPrice ?? undefined,
-                },
-              );
+              if (duplicateFoundImmediatelyBeforeCreate) {
+                /*console.log(
+                  "Initial approved experience was created by another dashboard load. Skipping duplicate create.",
+                );*/
 
-              let publicExperienceImagePath: string | undefined;
-
-              try {
-                if (latestAccessRequest.experienceImageUrl) {
-                  console.log(
-                    "Copying approved partner image into public experience-images storage:",
-                    latestAccessRequest.experienceImageUrl,
-                  );
-
-                  publicExperienceImagePath =
-                    await copyPartnerImageToPublicExperienceImages(
-                      latestAccessRequest.experienceImageUrl,
-                    );
-
-                  console.log(
-                    "PUBLIC EXPERIENCE IMAGE CREATED:",
-                    publicExperienceImagePath,
-                  );
-                }
-
-                const createExperienceResult =
-                  await client.models.Experience.create({
+                allExperiences = [...latestOwnerExperienceResult.data];
+              } else {
+                /*console.log(
+                  "Creating the approved owner's initial experience from the partner request:",
+                  {
+                    ownerProfileId: currentProfile.id,
+                    requestId: latestAccessRequest.id,
                     name: initialExperienceName,
                     experienceType: initialExperienceType,
                     location: initialExperienceLocation,
-                    description:
-                      latestAccessRequest.description?.trim() || undefined,
                     estimatedPrice:
                       latestAccessRequest.estimatedPrice ?? undefined,
-                    imageUrl: publicExperienceImagePath,
-                    ownerProfileId: currentProfile.id,
-                    ownerEmail: currentProfile.email,
-                  } as any);
+                  },
+                ); */
 
-                if (
-                  createExperienceResult.errors?.length ||
-                  !createExperienceResult.data
-                ) {
-                  throw new Error(
-                    createExperienceResult.errors
-                      ?.map((error) => error.message)
-                      .join(", ") ||
-                      "The initial experience could not be created from the approved partner request.",
-                  );
-                }
+                let publicExperienceImagePath: string | undefined;
 
-                allExperiences = [
-                  ...latestOwnerExperienceResult.data,
-                  createExperienceResult.data,
-                ];
+                try {
+                  if (latestAccessRequest.experienceImageUrl) {
+                    /*console.log(
+                      "Copying approved partner image into public experience-images storage:",
+                      latestAccessRequest.experienceImageUrl,
+                    );*/
 
-                console.log(
-                  "INITIAL EXPERIENCE CREATED:",
-                  createExperienceResult.data,
-                );
-              } catch (createInitialExperienceError) {
-                if (publicExperienceImagePath) {
-                  try {
-                    await remove({
-                      path: publicExperienceImagePath,
-                    });
-                  } catch (cleanupError) {
-                    console.error(
-                      "Initial experience creation failed and the copied public image could not be removed:",
-                      cleanupError,
+                    publicExperienceImagePath =
+                      await copyPartnerImageToPublicExperienceImages(
+                        latestAccessRequest.experienceImageUrl,
+                      );
+
+                    /*console.log(
+                      "PUBLIC EXPERIENCE IMAGE CREATED:",
+                      publicExperienceImagePath,
+                    );*/
+                  }
+
+                  const createExperienceResult =
+                    await client.models.Experience.create({
+                      name: initialExperienceName,
+                      experienceType: initialExperienceType,
+                      location: initialExperienceLocation,
+                      description:
+                        latestAccessRequest.description?.trim() || undefined,
+                      estimatedPrice:
+                        latestAccessRequest.estimatedPrice ?? undefined,
+                      imageUrl: publicExperienceImagePath,
+                      ownerProfileId: currentProfile.id,
+                      ownerEmail: currentProfile.email,
+                    } as any);
+
+                  if (
+                    createExperienceResult.errors?.length ||
+                    !createExperienceResult.data
+                  ) {
+                    throw new Error(
+                      createExperienceResult.errors
+                        ?.map((error) => error.message)
+                        .join(", ") ||
+                        "The initial experience could not be created from the approved partner request.",
                     );
                   }
-                }
 
-                throw createInitialExperienceError;
+                  allExperiences = [
+                    ...latestOwnerExperienceResult.data,
+                    createExperienceResult.data,
+                  ];
+
+                  /*console.log(
+                    "INITIAL EXPERIENCE CREATED:",
+                    createExperienceResult.data,
+                  );*/
+                } catch (createInitialExperienceError) {
+                  if (publicExperienceImagePath) {
+                    try {
+                      await remove({
+                        path: publicExperienceImagePath,
+                      });
+                    } catch (cleanupError) {
+                      console.error(
+                        "Initial experience creation failed and the copied public image could not be removed:",
+                        cleanupError,
+                      );
+                    }
+                  }
+
+                  throw createInitialExperienceError;
+                }
               }
+            } finally {
+              initialExperienceCreationInProgress.delete(
+                latestAccessRequest.id,
+              );
             }
-          } finally {
-            initialExperienceCreationInProgress.delete(
-              latestAccessRequest.id,
-            );
           }
-        }
         }
       }
 
-      console.log("ALL EXPERIENCES:", allExperiences);
-      console.log("ALL BOOKINGS:", bookingResult.data);
-      console.log("ALL CALENDAR EVENTS:", calendarResult.data);
-      console.log("ALL BOOKING MESSAGES:", bookingMessageResult.data);
+      //console.log("ALL EXPERIENCES:", allExperiences);
+      //console.log("ALL BOOKINGS:", bookingResult.data);
+      //console.log("ALL CALENDAR EVENTS:", calendarResult.data);
+      //console.log("ALL BOOKING MESSAGES:", bookingMessageResult.data);
 
       if (currentProfile) {
         const ownerExperiences = allExperiences.filter(
@@ -1202,25 +1184,21 @@ const stripeConnectInstance = useRef(
         );
 
         const ownerBookingMessages = bookingMessageResult.data.filter(
-          (bookingMessage) =>
-            ownerBookingIds.has(bookingMessage.bookingId),
+          (bookingMessage) => ownerBookingIds.has(bookingMessage.bookingId),
         );
 
-        const messagesByBooking =
-          ownerBookingMessages.reduce<Record<string, BookingMessage[]>>(
-            (current, bookingMessage) => {
-              const currentMessages =
-                current[bookingMessage.bookingId] ?? [];
+        const messagesByBooking = ownerBookingMessages.reduce<
+          Record<string, BookingMessage[]>
+        >((current, bookingMessage) => {
+          const currentMessages = current[bookingMessage.bookingId] ?? [];
 
-              current[bookingMessage.bookingId] = [
-                ...currentMessages,
-                bookingMessage,
-              ];
+          current[bookingMessage.bookingId] = [
+            ...currentMessages,
+            bookingMessage,
+          ];
 
-              return current;
-            },
-            {},
-          );
+          return current;
+        }, {});
 
         for (const bookingId of Object.keys(messagesByBooking)) {
           messagesByBooking[bookingId].sort(
@@ -1244,16 +1222,10 @@ const stripeConnectInstance = useRef(
         setCalendarEvents(ownerCalendarEvents);
         setHistoryMessagesByBooking(messagesByBooking);
 
-        console.log("OWNER PROFILE ID:", currentProfile.id);
-        console.log(
-          "OWNER EXPERIENCE IDS:",
-          Array.from(ownerExperienceIds),
-        );
-        console.log("OWNER BOOKINGS FOUND:", ownerBookings);
-        console.log(
-          "OWNER CALENDAR EVENTS FOUND:",
-          ownerCalendarEvents,
-        );
+        //console.log("OWNER PROFILE ID:", currentProfile.id);
+        //console.log("OWNER EXPERIENCE IDS:", Array.from(ownerExperienceIds));
+        //console.log("OWNER BOOKINGS FOUND:", ownerBookings);
+        //console.log("OWNER CALENDAR EVENTS FOUND:", ownerCalendarEvents);
       } else {
         console.warn(
           "NO OWNER PROFILE MATCHED THE SIGNED-IN USER. Pending bookings cannot be displayed.",
@@ -1281,10 +1253,7 @@ const stripeConnectInstance = useRef(
   }, []);
 
   useEffect(() => {
-    if (
-      ownerAccessStatus === "APPROVED" &&
-      profile
-    ) {
+    if (ownerAccessStatus === "APPROVED" && profile) {
       void ensureStripeSetup();
     } else if (!profile || ownerAccessStatus !== "APPROVED") {
       setStripeSetupState("IDLE");
@@ -1300,54 +1269,46 @@ const stripeConnectInstance = useRef(
     };
   }, [experienceImagePreview]);
 
-useEffect(() => {
-  if (
-    stripeSetupState !== "NEEDS_ONBOARDING" ||
-    !showStripeOnboarding
-  ) {
-    return;
-  }
+  useEffect(() => {
+    if (stripeSetupState !== "NEEDS_ONBOARDING" || !showStripeOnboarding) {
+      return;
+    }
 
-  let cancelled = false;
+    let cancelled = false;
 
-  const intervalId = window.setInterval(() => {
-    void (async () => {
-      try {
-        const status = await fetchStripeAccountStatus();
+    const intervalId = window.setInterval(() => {
+      void (async () => {
+        try {
+          const status = await fetchStripeAccountStatus();
 
-        if (cancelled) {
-          return;
+          if (cancelled) {
+            return;
+          }
+
+          if (status.ready) {
+            /*console.log(
+              "Stripe account became ready while onboarding was displayed.",
+            );*/
+
+            setShowStripeOnboarding(false);
+            setStripeSetupState("ACTIVE");
+
+            await loadDashboard();
+          }
+        } catch (error) {
+          // A temporary status-check failure should not interrupt onboarding.
+          console.warn("Stripe readiness check temporarily failed:", error);
         }
+      })();
+    }, 2000);
 
-        if (status.ready) {
-          console.log(
-            "Stripe account became ready while onboarding was displayed.",
-          );
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [stripeSetupState, showStripeOnboarding]);
 
-          setShowStripeOnboarding(false);
-          setStripeSetupState("ACTIVE");
-
-          await loadDashboard();
-        }
-      } catch (error) {
-        // A temporary status-check failure should not interrupt onboarding.
-        console.warn(
-          "Stripe readiness check temporarily failed:",
-          error,
-        );
-      }
-    })();
-  }, 2000);
-
-  return () => {
-    cancelled = true;
-    window.clearInterval(intervalId);
-  };
-}, [stripeSetupState, showStripeOnboarding]);
-
-
-
-async function createProfile(event: React.FormEvent<HTMLFormElement>) {
+  async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmedName = profileName.trim();
@@ -1515,12 +1476,10 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     setShowAddexperienceForm(true);
 
     window.setTimeout(() => {
-      document
-        .getElementById("owner-experience-form")
-        ?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+      document.getElementById("owner-experience-form")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     }, 50);
   }
 
@@ -1571,8 +1530,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       setUploadProgress(0);
 
       if (experienceImageFile) {
-        uploadedImagePath =
-          await uploadexperienceImage(experienceImageFile);
+        uploadedImagePath = await uploadexperienceImage(experienceImageFile);
       }
 
       setMessage(
@@ -1606,9 +1564,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
         setexperiences((currentexperiences) =>
           currentexperiences.map((experience) =>
-            experience.id === result.data?.id
-              ? result.data
-              : experience,
+            experience.id === result.data?.id ? result.data : experience,
           ),
         );
 
@@ -1860,20 +1816,15 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       ),
     );
 
-    const updateErrors = updateResults.flatMap(
-      (result) => result.errors ?? [],
-    );
+    const updateErrors = updateResults.flatMap((result) => result.errors ?? []);
 
     if (updateErrors.length > 0) {
       // Reload from the backend if any update failed.
       await loadDashboard();
 
-      throw new Error(
-        updateErrors.map((error) => error.message).join(", "),
-      );
+      throw new Error(updateErrors.map((error) => error.message).join(", "));
     }
   }
-
 
   const totalUnreadCustomerMessages = Object.values(
     historyMessagesByBooking,
@@ -1889,9 +1840,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     0,
   );
 
-  const unreadCustomerMessages = Object.values(
-    historyMessagesByBooking,
-  )
+  const unreadCustomerMessages = Object.values(historyMessagesByBooking)
     .flat()
     .filter(
       (bookingMessage) =>
@@ -1905,24 +1854,20 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
         new Date(second.createdAt).getTime(),
     );
 
-  const unreadMessagesGroupedByBooking =
-    unreadCustomerMessages.reduce<
-      Record<string, BookingMessage[]>
-    >((current, bookingMessage) => {
-      current[bookingMessage.bookingId] = [
-        ...(current[bookingMessage.bookingId] ?? []),
-        bookingMessage,
-      ];
+  const unreadMessagesGroupedByBooking = unreadCustomerMessages.reduce<
+    Record<string, BookingMessage[]>
+  >((current, bookingMessage) => {
+    current[bookingMessage.bookingId] = [
+      ...(current[bookingMessage.bookingId] ?? []),
+      bookingMessage,
+    ];
 
-      return current;
-    }, {});
+    return current;
+  }, {});
 
   function openAllUnreadCustomerMessages() {
-    console.log("=== OPEN ALL OWNER UNREAD MESSAGES ===");
-    console.log(
-      "unreadCustomerMessages =",
-      unreadCustomerMessages,
-    );
+    //console.log("=== OPEN ALL OWNER UNREAD MESSAGES ===");
+    //console.log("unreadCustomerMessages =", unreadCustomerMessages);
 
     if (unreadCustomerMessages.length === 0) {
       setMessage("There are no unread customer messages.");
@@ -1932,9 +1877,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     setShowUnreadMessages(true);
   }
 
-  async function markOneCustomerMessageRead(
-    bookingMessage: BookingMessage,
-  ) {
+  async function markOneCustomerMessageRead(bookingMessage: BookingMessage) {
     if (bookingMessage.readByOwnerAt) {
       return;
     }
@@ -1950,9 +1893,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       } as any);
 
       if (result.errors?.length) {
-        throw new Error(
-          result.errors.map((error) => error.message).join(", "),
-        );
+        throw new Error(result.errors.map((error) => error.message).join(", "));
       }
 
       setHistoryMessagesByBooking((current) => ({
@@ -1983,10 +1924,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
         ),
       }));
     } catch (error: unknown) {
-      console.error(
-        "Could not mark the customer message as read:",
-        error,
-      );
+      console.error("Could not mark the customer message as read:", error);
 
       setMessage(
         error instanceof Error
@@ -1997,7 +1935,6 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       setMarkingMessageReadId(null);
     }
   }
-
 
   const openBookingRequests: PendingBookingRequest[] = bookings
     .map((booking) => ({
@@ -2014,10 +1951,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
         (!booking.paymentStatus &&
           (!calendarEvent || calendarEvent.status === "PENDING"));
 
-      return (
-        isOpenBooking ||
-        doesBookingNeedOwnerResponse(booking.id)
-      );
+      return isOpenBooking || doesBookingNeedOwnerResponse(booking.id);
     })
     .sort(
       (first, second) =>
@@ -2044,9 +1978,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       });
 
       if (result.errors?.length) {
-        throw new Error(
-          result.errors.map((error) => error.message).join(", "),
-        );
+        throw new Error(result.errors.map((error) => error.message).join(", "));
       }
 
       const conversationMessages = [...result.data].sort(
@@ -2111,9 +2043,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
       window.setTimeout(() => {
         document
-          .getElementById(
-            `booking-message-${messageToHighlight.id}`,
-          )
+          .getElementById(`booking-message-${messageToHighlight.id}`)
           ?.scrollIntoView({
             behavior: "smooth",
             block: "center",
@@ -2142,7 +2072,6 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     }
   }
 
-
   async function sendOwnerMessage(booking: Booking) {
     const draft = messageDrafts[booking.id]?.trim() ?? "";
 
@@ -2165,8 +2094,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     if (!booking.customerUserId) {
       setMessageErrors((current) => ({
         ...current,
-        [booking.id]:
-          "This booking is not linked to a customer account.",
+        [booking.id]: "This booking is not linked to a customer account.",
       }));
       return;
     }
@@ -2200,9 +2128,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       } as any);
 
       if (result.errors?.length) {
-        throw new Error(
-          result.errors.map((error) => error.message).join(", "),
-        );
+        throw new Error(result.errors.map((error) => error.message).join(", "));
       }
 
       if (!result.data) {
@@ -2213,18 +2139,12 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
       setBookingMessages((current) => ({
         ...current,
-        [booking.id]: [
-          ...(current[booking.id] ?? []),
-          createdMessage,
-        ],
+        [booking.id]: [...(current[booking.id] ?? []), createdMessage],
       }));
 
       setHistoryMessagesByBooking((current) => ({
         ...current,
-        [booking.id]: [
-          ...(current[booking.id] ?? []),
-          createdMessage,
-        ],
+        [booking.id]: [...(current[booking.id] ?? []), createdMessage],
       }));
 
       setMessageDrafts((current) => ({
@@ -2276,9 +2196,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
     setProposedBookingTime("09:00");
   }
 
-  async function updateBookingDate(
-    request: PendingBookingRequest,
-  ) {
+  async function updateBookingDate(request: PendingBookingRequest) {
     if (!profile) {
       setMessage("The owner profile could not be found.");
       return;
@@ -2372,31 +2290,27 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       return;
     }
 
-    const previousCalendarDateTime =
-      request.calendarEvent.startDateTime;
+    const previousCalendarDateTime = request.calendarEvent.startDateTime;
 
     try {
       setUpdatingDateBookingId(request.booking.id);
       setMessage("");
 
-      const calendarResult =
-        await client.models.ExperienceCalendarEvent.update({
+      const calendarResult = await client.models.ExperienceCalendarEvent.update(
+        {
           id: request.calendarEvent.id,
           startDateTime: proposedDateTime.toISOString(),
-        } as any);
+        } as any,
+      );
 
       if (calendarResult.errors?.length) {
         throw new Error(
-          calendarResult.errors
-            .map((error) => error.message)
-            .join(", "),
+          calendarResult.errors.map((error) => error.message).join(", "),
         );
       }
 
       if (!calendarResult.data) {
-        throw new Error(
-          "The calendar event date could not be updated.",
-        );
+        throw new Error("The calendar event date could not be updated.");
       }
 
       const bookingResult = await client.models.Booking.update({
@@ -2419,44 +2333,39 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
         throw new Error(
           bookingResult.errors?.length
-            ? bookingResult.errors
-                .map((error) => error.message)
-                .join(", ")
+            ? bookingResult.errors.map((error) => error.message).join(", ")
             : "The Booking date could not be updated.",
         );
       }
 
       const currentUser = await getCurrentUser();
 
-      const messageResult =
-        await client.models.BookingMessage.create({
-          bookingId: request.booking.id,
-          customerUserId: request.booking.customerUserId,
-          ownerUserId: currentUser.userId,
-          ownerProfileId: profile.id,
-          senderUserId: currentUser.userId,
-          senderRole: "OWNER",
-          senderName: profile.name,
-          message: `As agreed, the booking date was updated to ${proposedDateTime.toLocaleString(
-            "en-US",
-            {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-              hour: "numeric",
-              minute: "2-digit",
-            },
-          )}.`,
-          messageType: "BOOKING_DATE_CHANGED",
-          readByOwnerAt: new Date().toISOString(),
-        } as any);
+      const messageResult = await client.models.BookingMessage.create({
+        bookingId: request.booking.id,
+        customerUserId: request.booking.customerUserId,
+        ownerUserId: currentUser.userId,
+        ownerProfileId: profile.id,
+        senderUserId: currentUser.userId,
+        senderRole: "OWNER",
+        senderName: profile.name,
+        message: `As agreed, the booking date was updated to ${proposedDateTime.toLocaleString(
+          "en-US",
+          {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+          },
+        )}.`,
+        messageType: "BOOKING_DATE_CHANGED",
+        readByOwnerAt: new Date().toISOString(),
+      } as any);
 
       if (messageResult.errors?.length) {
         throw new Error(
-          messageResult.errors
-            .map((error) => error.message)
-            .join(", "),
+          messageResult.errors.map((error) => error.message).join(", "),
         );
       }
 
@@ -2470,9 +2379,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
       setBookings((currentBookings) =>
         currentBookings.map((booking) =>
-          booking.id === bookingResult.data?.id
-            ? bookingResult.data
-            : booking,
+          booking.id === bookingResult.data?.id ? bookingResult.data : booking,
         ),
       );
 
@@ -2543,11 +2450,12 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       setUpdatingBookingId(request.booking.id);
       setMessage("");
 
-      const calendarResult =
-        await client.models.ExperienceCalendarEvent.update({
+      const calendarResult = await client.models.ExperienceCalendarEvent.update(
+        {
           id: request.calendarEvent.id,
           status,
-        } as any);
+        } as any,
+      );
 
       if (calendarResult.errors?.length) {
         throw new Error(
@@ -2562,8 +2470,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       const bookingResult = await client.models.Booking.update({
         id: request.booking.id,
         status,
-        paymentStatus:
-          status === "ACCEPTED" ? "AWAITING_PAYMENT" : "REJECTED",
+        paymentStatus: status === "ACCEPTED" ? "AWAITING_PAYMENT" : "REJECTED",
       } as any);
 
       if (bookingResult.errors?.length) {
@@ -2586,9 +2493,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
       setBookings((currentBookings) =>
         currentBookings.map((booking) =>
-          booking.id === bookingResult.data?.id
-            ? bookingResult.data
-            : booking,
+          booking.id === bookingResult.data?.id ? bookingResult.data : booking,
         ),
       );
 
@@ -2651,8 +2556,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
               ownerProfileId: profile.id,
               senderRole: "SYSTEM",
               senderName: "Coast Life",
-              message:
-                "Unfortunately, your booking request was not approved.",
+              message: "Unfortunately, your booking request was not approved.",
               messageType: "BOOKING_REJECTED",
             } as any);
 
@@ -2757,7 +2661,10 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
       let updatedPartnerRequest: OwnerAccessRequest;
 
       if (status === "APPROVED") {
-        console.log("Calling approveOwnerRequest backend mutation:", request.id);
+        /*console.log(
+          "Calling approveOwnerRequest backend mutation:",
+          request.id,
+        );*/
 
         const approvalResult = await client.mutations.approveOwnerRequest({
           requestId: request.id,
@@ -2825,9 +2732,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
             ? "Congratulations! Your experience partner request was approved. You can now access the Owner Dashboard."
             : "Your experience partner request was not approved at this time.",
         messageType:
-          status === "APPROVED"
-            ? "REQUEST_APPROVED"
-            : "REQUEST_REJECTED",
+          status === "APPROVED" ? "REQUEST_APPROVED" : "REQUEST_REJECTED",
         readByModeratorAt: reviewedAt,
       } as any);
 
@@ -2856,10 +2761,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
       setPartnerMessagesByRequest((current) => ({
         ...current,
-        [request.id]: [
-          ...(current[request.id] ?? []),
-          createdDecisionMessage,
-        ],
+        [request.id]: [...(current[request.id] ?? []), createdDecisionMessage],
       }));
 
       setMessage(
@@ -3021,15 +2923,11 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
             <span>Checking Stripe payments...</span>
           )}
 
-          {stripeSetupState === "ACTIVE" && (
-            <span>Stripe Payments Active</span>
-          )}
+          {stripeSetupState === "ACTIVE" && <span>Stripe Payments Active</span>}
 
           {stripeSetupState === "ERROR" && (
             <span>{stripeSetupError || "Stripe setup needs attention."}</span>
           )}
-
-          
         </div>
       </header>
 
@@ -3060,8 +2958,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                       setStripeSetupState("CHECKING");
                       setStripeSetupError("");
 
-                      const status =
-                        await waitForStripeAccountStatus(12, 1000);
+                      const status = await waitForStripeAccountStatus(12, 1000);
 
                       if (status.ready) {
                         setShowStripeOnboarding(false);
@@ -3177,260 +3074,273 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
           </section>
 
           {isModerator && (
-          <section className="dashboard-section">
-            <div className="booking-requests-header">
-              <div>
-                <h2>Experience Partner Requests</h2>
-                
+            <section className="dashboard-section">
+              <div className="booking-requests-header">
+                <div>
+                  <h2>Experience Partner Requests</h2>
+                </div>
+
+                <div className="booking-requests-header-actions">
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => {
+                      setShowPartnerRequestHistory(true);
+                    }}
+                  >
+                    Partner request history
+                  </button>
+                </div>
               </div>
 
-              <div className="booking-requests-header-actions">
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={() => {
-                    setShowPartnerRequestHistory(true);
-                  }}
-                >
-                  Partner request history
-                </button>
-              </div>
-            </div>
+              {partnerRequests.length === 0 ? (
+                <div className="empty-state-card">
+                  <h3>No Pending Partner Requests</h3>
+                  <p>
+                    All experience partner requests have been reviewed. You can
+                    view previous requests and conversations by selecting{" "}
+                    <strong>Partner Request History</strong>.
+                  </p>
+                </div>
+              ) : (
+                <div className="booking-request-list">
+                  {partnerRequests.map((request) => (
+                    <article className="booking-request-card" key={request.id}>
+                      <div className="booking-request-main">
+                        <div>
+                          <h3>{request.applicantName}</h3>
+                          <p className="booking-request-date">
+                            Submitted{" "}
+                            {new Date(request.createdAt).toLocaleString(
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                                hour: "numeric",
+                                minute: "2-digit",
+                              },
+                            )}
+                          </p>
+                        </div>
 
-           {partnerRequests.length === 0 ? (
-  <div className="empty-state-card">
-    <h3>No Pending Partner Requests</h3>
-    <p>
-      All experience partner requests have been reviewed.
-      You can view previous requests and conversations by
-      selecting <strong>Partner Request History</strong>.
-    </p>
-  </div>
-) : (
-              <div className="booking-request-list">
-                {partnerRequests.map((request) => (
-                  <article className="booking-request-card" key={request.id}>
-                    <div className="booking-request-main">
-                      <div>
-                        <h3>{request.applicantName}</h3>
-                        <p className="booking-request-date">
-                          Submitted{" "}
-                          {new Date(request.createdAt).toLocaleString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                            hour: "numeric",
-                            minute: "2-digit",
-                          })}
+                        <span className="pending-booking-badge">
+                          {request.status ?? "PENDING"}
+                        </span>
+                      </div>
+
+                      <dl className="booking-request-details">
+                        <div>
+                          <dt>Applicant name</dt>
+                          <dd>{request.applicantName}</dd>
+                        </div>
+
+                        <div>
+                          <dt>Email</dt>
+                          <dd>
+                            <a href={`mailto:${request.applicantEmail}`}>
+                              {request.applicantEmail}
+                            </a>
+                          </dd>
+                        </div>
+
+                        <div>
+                          <dt>Phone</dt>
+                          <dd>{request.applicantPhone || "Not provided"}</dd>
+                        </div>
+
+                        <div>
+                          <dt>Business name</dt>
+                          <dd>{request.businessName || "Not provided"}</dd>
+                        </div>
+
+                        <div>
+                          <dt>Experiences requested</dt>
+                          <dd>
+                            {request.experienceTypes?.length
+                              ? request.experienceTypes.join(", ")
+                              : "Not provided"}
+                          </dd>
+                        </div>
+
+                        <div>
+                          <dt>Request status</dt>
+                          <dd>{request.status ?? "PENDING"}</dd>
+                        </div>
+                      </dl>
+
+                      <div
+                        style={{
+                          marginTop: 16,
+                          padding: 16,
+                          background: "#f8fafc",
+                          border: "1px solid #dbe2ea",
+                          borderRadius: 14,
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: "0 0 8px",
+                            color: "#334155",
+                            fontSize: 14,
+                            fontWeight: 800,
+                          }}
+                        >
+                          About the proposed experience
+                        </p>
+
+                        <p
+                          style={{
+                            margin: 0,
+                            color: "#475569",
+                            lineHeight: 1.6,
+                            whiteSpace: "pre-wrap",
+                          }}
+                        >
+                          {request.description ||
+                            "No description was provided."}
                         </p>
                       </div>
 
-                      <span className="pending-booking-badge">
-                        {request.status ?? "PENDING"}
-                      </span>
-                    </div>
+                      {request.experienceImageUrl ? (
+                        <PartnerRequestImage
+                          imagePath={request.experienceImageUrl}
+                          applicantName={request.applicantName}
+                        />
+                      ) : (
+                        <p
+                          style={{
+                            margin: "14px 0",
+                            padding: 12,
+                            color: "#64748b",
+                            background: "#f8fafc",
+                            border: "1px solid #dbe2ea",
+                            borderRadius: 12,
+                          }}
+                        >
+                          No experience image was submitted with this request.
+                        </p>
+                      )}
 
-                    <dl className="booking-request-details">
-                      <div>
-                        <dt>Applicant name</dt>
-                        <dd>{request.applicantName}</dd>
-                      </div>
-
-                      <div>
-                        <dt>Email</dt>
-                        <dd>
-                          <a href={`mailto:${request.applicantEmail}`}>
-                            {request.applicantEmail}
-                          </a>
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>Phone</dt>
-                        <dd>{request.applicantPhone || "Not provided"}</dd>
-                      </div>
-
-                      <div>
-                        <dt>Business name</dt>
-                        <dd>{request.businessName || "Not provided"}</dd>
-                      </div>
-
-                      <div>
-                        <dt>Experiences requested</dt>
-                        <dd>
-                          {request.experienceTypes?.length
-                            ? request.experienceTypes.join(", ")
-                            : "Not provided"}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt>Request status</dt>
-                        <dd>{request.status ?? "PENDING"}</dd>
-                      </div>
-                    </dl>
-
-                    <div
-                      style={{
-                        marginTop: 16,
-                        padding: 16,
-                        background: "#f8fafc",
-                        border: "1px solid #dbe2ea",
-                        borderRadius: 14,
-                      }}
-                    >
-                      <p
-                        style={{
-                          margin: "0 0 8px",
-                          color: "#334155",
-                          fontSize: 14,
-                          fontWeight: 800,
-                        }}
-                      >
-                        About the proposed experience
-                      </p>
-
-                      <p
-                        style={{
-                          margin: 0,
-                          color: "#475569",
-                          lineHeight: 1.6,
-                          whiteSpace: "pre-wrap",
-                        }}
-                      >
-                        {request.description || "No description was provided."}
-                      </p>
-                    </div>
-
-                    {request.experienceImageUrl ? (
-                      <PartnerRequestImage
-                        imagePath={request.experienceImageUrl}
-                        applicantName={request.applicantName}
-                      />
-                    ) : (
-                      <p
-                        style={{
-                          margin: "14px 0",
-                          padding: 12,
-                          color: "#64748b",
-                          background: "#f8fafc",
-                          border: "1px solid #dbe2ea",
-                          borderRadius: 12,
-                        }}
-                      >
-                        No experience image was submitted with this request.
-                      </p>
-                    )}
-
-                    <div className="booking-conversation-section">
-                      <button
-                        type="button"
-                        className="booking-conversation-toggle"
-                        aria-expanded={expandedPartnerRequestId === request.id}
-                        onClick={() =>
-                          setExpandedPartnerRequestId((current) =>
-                            current === request.id ? null : request.id,
-                          )
-                        }
-                      >
-                        <span>Messages</span>
-                        <span aria-hidden="true">
-                          {expandedPartnerRequestId === request.id ? "▲" : "▼"}
-                        </span>
-                      </button>
-
-                      {expandedPartnerRequestId === request.id && (
-                        <div className="booking-conversation-panel">
-                          {(partnerMessagesByRequest[request.id] ?? []).length ===
-                          0 ? (
-                            <p>No messages were found for this request.</p>
-                          ) : (
-                            (partnerMessagesByRequest[request.id] ?? []).map(
-                              (partnerMessage) => (
-                                <article
-                                  key={partnerMessage.id}
-                                  className="booking-message-card"
-                                  style={{ marginBottom: 10 }}
-                                >
-                                  <strong>
-                                    {partnerMessage.senderName ||
-                                      partnerMessage.senderRole ||
-                                      "Message"}
-                                  </strong>
-                                  <p>{partnerMessage.message}</p>
-                                  <small>
-                                    {new Date(
-                                      partnerMessage.createdAt,
-                                    ).toLocaleString()}
-                                  </small>
-                                </article>
-                              ),
+                      <div className="booking-conversation-section">
+                        <button
+                          type="button"
+                          className="booking-conversation-toggle"
+                          aria-expanded={
+                            expandedPartnerRequestId === request.id
+                          }
+                          onClick={() =>
+                            setExpandedPartnerRequestId((current) =>
+                              current === request.id ? null : request.id,
                             )
-                          )}
+                          }
+                        >
+                          <span>Messages</span>
+                          <span aria-hidden="true">
+                            {expandedPartnerRequestId === request.id
+                              ? "▲"
+                              : "▼"}
+                          </span>
+                        </button>
 
-                          <textarea
-                            rows={3}
-                            value={partnerMessageDrafts[request.id] ?? ""}
-                            onChange={(event) =>
-                              setPartnerMessageDrafts((current) => ({
-                                ...current,
-                                [request.id]: event.target.value,
-                              }))
-                            }
-                            placeholder="Send a message to the applicant."
-                            style={{ width: "100%", marginTop: 10 }}
-                          />
+                        {expandedPartnerRequestId === request.id && (
+                          <div className="booking-conversation-panel">
+                            {(partnerMessagesByRequest[request.id] ?? [])
+                              .length === 0 ? (
+                              <p>No messages were found for this request.</p>
+                            ) : (
+                              (partnerMessagesByRequest[request.id] ?? []).map(
+                                (partnerMessage) => (
+                                  <article
+                                    key={partnerMessage.id}
+                                    className="booking-message-card"
+                                    style={{ marginBottom: 10 }}
+                                  >
+                                    <strong>
+                                      {partnerMessage.senderName ||
+                                        partnerMessage.senderRole ||
+                                        "Message"}
+                                    </strong>
+                                    <p>{partnerMessage.message}</p>
+                                    <small>
+                                      {new Date(
+                                        partnerMessage.createdAt,
+                                      ).toLocaleString()}
+                                    </small>
+                                  </article>
+                                ),
+                              )
+                            )}
 
+                            <textarea
+                              rows={3}
+                              value={partnerMessageDrafts[request.id] ?? ""}
+                              onChange={(event) =>
+                                setPartnerMessageDrafts((current) => ({
+                                  ...current,
+                                  [request.id]: event.target.value,
+                                }))
+                              }
+                              placeholder="Send a message to the applicant."
+                              style={{ width: "100%", marginTop: 10 }}
+                            />
+
+                            <button
+                              type="button"
+                              className="primary-button"
+                              disabled={sendingPartnerMessageId === request.id}
+                              onClick={() => void sendPartnerMessage(request)}
+                              style={{ marginTop: 10 }}
+                            >
+                              {sendingPartnerMessageId === request.id
+                                ? "Sending..."
+                                : "Send Message"}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {request.status === "PENDING" && (
+                        <div
+                          className="booking-request-actions"
+                          style={{ display: "flex", gap: 10, marginTop: 12 }}
+                        >
                           <button
                             type="button"
                             className="primary-button"
-                            disabled={sendingPartnerMessageId === request.id}
-                            onClick={() => void sendPartnerMessage(request)}
-                            style={{ marginTop: 10 }}
+                            disabled={updatingPartnerRequestId === request.id}
+                            onClick={() =>
+                              void updatePartnerRequestStatus(
+                                request,
+                                "APPROVED",
+                              )
+                            }
                           >
-                            {sendingPartnerMessageId === request.id
-                              ? "Sending..."
-                              : "Send Message"}
+                            {updatingPartnerRequestId === request.id
+                              ? "Updating..."
+                              : "Approve"}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            disabled={updatingPartnerRequestId === request.id}
+                            onClick={() =>
+                              void updatePartnerRequestStatus(
+                                request,
+                                "REJECTED",
+                              )
+                            }
+                          >
+                            Reject
                           </button>
                         </div>
                       )}
-                    </div>
-
-                    {request.status === "PENDING" && (
-                      <div
-                        className="booking-request-actions"
-                        style={{ display: "flex", gap: 10, marginTop: 12 }}
-                      >
-                        <button
-                          type="button"
-                          className="primary-button"
-                          disabled={updatingPartnerRequestId === request.id}
-                          onClick={() =>
-                            void updatePartnerRequestStatus(request, "APPROVED")
-                          }
-                        >
-                          {updatingPartnerRequestId === request.id
-                            ? "Updating..."
-                            : "Approve"}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="secondary-button"
-                          disabled={updatingPartnerRequestId === request.id}
-                          onClick={() =>
-                            void updatePartnerRequestStatus(request, "REJECTED")
-                          }
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
           <section className="dashboard-section">
@@ -3454,8 +3364,6 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                 >
                   Bookings history
                 </button>
-
-                
               </div>
             </div>
 
@@ -3463,20 +3371,20 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
               <p>There are no open booking requests.</p>
             ) : (
               <div className="booking-request-list">
-                {openBookingRequests.map(
-                  ({ booking, calendarEvent }) => {
-                    const isAwaitingPayment =
-                      booking.paymentStatus === "AWAITING_PAYMENT";
+                {openBookingRequests.map(({ booking, calendarEvent }) => {
+                  const isAwaitingPayment =
+                    booking.paymentStatus === "AWAITING_PAYMENT";
 
-                    const isPendingApproval =
-                      booking.paymentStatus === "AWAITING_APPROVAL" ||
-                      booking.status === "PENDING" ||
-                      (!booking.paymentStatus && !booking.status);
+                  const isPendingApproval =
+                    booking.paymentStatus === "AWAITING_APPROVAL" ||
+                    booking.status === "PENDING" ||
+                    (!booking.paymentStatus && !booking.status);
 
-                    const needsOwnerResponse =
-                      doesBookingNeedOwnerResponse(booking.id);
+                  const needsOwnerResponse = doesBookingNeedOwnerResponse(
+                    booking.id,
+                  );
 
-                    return (
+                  return (
                     <article
                       id={`owner-open-booking-${booking.id}`}
                       className="booking-request-card"
@@ -3489,9 +3397,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                           </h3>
 
                           <p className="booking-request-date">
-                            {formatBookingDateTime(
-                              booking.appointmentDateTime,
-                            )}
+                            {formatBookingDateTime(booking.appointmentDateTime)}
                           </p>
                         </div>
 
@@ -3541,7 +3447,9 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                         <div className="booking-date-update-section">
                           <div className="booking-date-update-panel">
                             <p>
-                              <strong>Update to the agreed date and time</strong>
+                              <strong>
+                                Update to the agreed date and time
+                              </strong>
                             </p>
 
                             <div className="booking-date-update-fields">
@@ -3550,16 +3458,12 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                                 <input
                                   type="date"
                                   value={proposedBookingDate}
-                                  min={new Date()
-                                    .toISOString()
-                                    .slice(0, 10)}
+                                  min={new Date().toISOString().slice(0, 10)}
                                   disabled={
                                     updatingDateBookingId === booking.id
                                   }
                                   onChange={(event) => {
-                                    setProposedBookingDate(
-                                      event.target.value,
-                                    );
+                                    setProposedBookingDate(event.target.value);
                                   }}
                                 />
                               </label>
@@ -3573,9 +3477,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                                     updatingDateBookingId === booking.id
                                   }
                                   onChange={(event) => {
-                                    setProposedBookingTime(
-                                      event.target.value,
-                                    );
+                                    setProposedBookingTime(event.target.value);
                                   }}
                                 />
                               </label>
@@ -3585,9 +3487,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                               <button
                                 type="button"
                                 className="secondary-button"
-                                disabled={
-                                  updatingDateBookingId === booking.id
-                                }
+                                disabled={updatingDateBookingId === booking.id}
                                 onClick={cancelBookingDateUpdate}
                               >
                                 Cancel
@@ -3682,7 +3582,8 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                                       className={`booking-conversation-message ${
                                         bookingMessage.messageType !== "CHAT"
                                           ? "system-message"
-                                          : bookingMessage.senderRole === "OWNER"
+                                          : bookingMessage.senderRole ===
+                                              "OWNER"
                                             ? "owner-message"
                                             : "customer-message"
                                       } ${
@@ -3715,7 +3616,8 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                                       </div>
 
                                       {bookingMessage.messageType &&
-                                        bookingMessage.messageType !== "CHAT" && (
+                                        bookingMessage.messageType !==
+                                          "CHAT" && (
                                           <span className="booking-conversation-message-type">
                                             {bookingMessage.messageType
                                               .replaceAll("_", " ")
@@ -3759,9 +3661,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                             <button
                               type="button"
                               className="primary-button"
-                              disabled={
-                                sendingMessageBookingId === booking.id
-                              }
+                              disabled={sendingMessageBookingId === booking.id}
                               onClick={() => {
                                 void sendOwnerMessage(booking);
                               }}
@@ -3776,8 +3676,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
                       {!calendarEvent && (
                         <p className="booking-request-warning">
-                          No matching calendar event was found for this
-                          booking.
+                          No matching calendar event was found for this booking.
                         </p>
                       )}
 
@@ -3841,9 +3740,8 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                           </>
                         ) : isAwaitingPayment ? (
                           <p className="booking-payment-status-message">
-                            Payment is awaiting completion by the customer.
-                            This booking will be confirmed when payment is
-                            received.
+                            Payment is awaiting completion by the customer. This
+                            booking will be confirmed when payment is received.
                           </p>
                         ) : needsOwnerResponse ? (
                           <p className="booking-response-needed-message">
@@ -3860,11 +3758,9 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                             This booking does not have a valid payment amount.
                           </p>
                         )}
-
                     </article>
-                    );
-                  },
-                )}
+                  );
+                })}
               </div>
             )}
           </section>
@@ -4002,14 +3898,9 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
           </section>
 
           {showAddexperienceForm && (
-            <section
-              id="owner-experience-form"
-              className="dashboard-section"
-            >
+            <section id="owner-experience-form" className="dashboard-section">
               <h2>
-                {editingExperience
-                  ? "Edit Experience"
-                  : "Add Experience"}
+                {editingExperience ? "Edit Experience" : "Add Experience"}
               </h2>
 
               <form className="experience-form" onSubmit={addExperience}>
@@ -4195,8 +4086,8 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                 </h2>
                 <p>
                   Showing {unreadCustomerMessages.length} unread message
-                  {unreadCustomerMessages.length === 1 ? "" : "s"}.
-                  Messages remain here until individually marked as read.
+                  {unreadCustomerMessages.length === 1 ? "" : "s"}. Messages
+                  remain here until individually marked as read.
                 </p>
               </div>
 
@@ -4215,8 +4106,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
               {Object.entries(unreadMessagesGroupedByBooking).map(
                 ([bookingId, bookingMessageList]) => {
                   const booking = bookings.find(
-                    (currentBooking) =>
-                      currentBooking.id === bookingId,
+                    (currentBooking) => currentBooking.id === bookingId,
                   );
 
                   return (
@@ -4227,8 +4117,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                       <div className="owner-unread-booking-heading">
                         <div>
                           <h3>
-                            {booking?.experienceName ||
-                              "Experience Booking"}
+                            {booking?.experienceName || "Experience Booking"}
                           </h3>
                           <p>
                             {booking
@@ -4245,53 +4134,49 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                       </div>
 
                       <div className="owner-unread-message-list">
-                        {bookingMessageList.map(
-                          (bookingMessage) => (
-                            <article
-                              className="owner-unread-message-card"
-                              key={bookingMessage.id}
+                        {bookingMessageList.map((bookingMessage) => (
+                          <article
+                            className="owner-unread-message-card"
+                            key={bookingMessage.id}
+                          >
+                            <div className="owner-unread-message-meta">
+                              <strong>
+                                {bookingMessage.senderName ||
+                                  booking?.customerName ||
+                                  "Customer"}
+                              </strong>
+
+                              <span>
+                                {new Date(
+                                  bookingMessage.createdAt,
+                                ).toLocaleString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                            </div>
+
+                            <p>{bookingMessage.message}</p>
+
+                            <button
+                              type="button"
+                              className="owner-mark-message-read-button"
+                              disabled={
+                                markingMessageReadId === bookingMessage.id
+                              }
+                              onClick={() => {
+                                void markOneCustomerMessageRead(bookingMessage);
+                              }}
                             >
-                              <div className="owner-unread-message-meta">
-                                <strong>
-                                  {bookingMessage.senderName ||
-                                    booking?.customerName ||
-                                    "Customer"}
-                                </strong>
-
-                                <span>
-                                  {new Date(
-                                    bookingMessage.createdAt,
-                                  ).toLocaleString("en-US", {
-                                    month: "short",
-                                    day: "numeric",
-                                    year: "numeric",
-                                    hour: "numeric",
-                                    minute: "2-digit",
-                                  })}
-                                </span>
-                              </div>
-
-                              <p>{bookingMessage.message}</p>
-
-                              <button
-                                type="button"
-                                className="owner-mark-message-read-button"
-                                disabled={
-                                  markingMessageReadId === bookingMessage.id
-                                }
-                                onClick={() => {
-                                  void markOneCustomerMessageRead(
-                                    bookingMessage,
-                                  );
-                                }}
-                              >
-                                {markingMessageReadId === bookingMessage.id
-                                  ? "Marking as Read..."
-                                  : "Mark as Read"}
-                              </button>
-                            </article>
-                          ),
-                        )}
+                              {markingMessageReadId === bookingMessage.id
+                                ? "Marking as Read..."
+                                : "Mark as Read"}
+                            </button>
+                          </article>
+                        ))}
                       </div>
 
                       {booking && (
@@ -4301,11 +4186,10 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                           onClick={() => {
                             setShowUnreadMessages(false);
 
-                            const isOpenBooking =
-                              openBookingRequests.some(
-                                ({ booking: openBooking }) =>
-                                  openBooking.id === booking.id,
-                              );
+                            const isOpenBooking = openBookingRequests.some(
+                              ({ booking: openBooking }) =>
+                                openBooking.id === booking.id,
+                            );
 
                             if (isOpenBooking) {
                               void toggleBookingMessages(booking.id);
@@ -4347,7 +4231,6 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
           </section>
         </div>
       )}
-
 
       {isModerator && showPartnerRequestHistory && (
         <div
@@ -4507,8 +4390,8 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
                       {expandedPartnerRequestId === request.id && (
                         <div className="booking-conversation-panel">
-                          {(partnerMessagesByRequest[request.id] ?? []).length ===
-                          0 ? (
+                          {(partnerMessagesByRequest[request.id] ?? [])
+                            .length === 0 ? (
                             <p>No messages were found for this request.</p>
                           ) : (
                             (partnerMessagesByRequest[request.id] ?? []).map(
@@ -4596,9 +4479,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                           {booking.experienceName || "Experience Booking"}
                         </h3>
                         <p>
-                          {formatBookingDateTime(
-                            booking.appointmentDateTime,
-                          )}
+                          {formatBookingDateTime(booking.appointmentDateTime)}
                         </p>
                       </div>
 
@@ -4649,9 +4530,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
 
                       <div>
                         <dt>Amount</dt>
-                        <dd>
-                          {formatBookingAmount(booking.amountInCents)}
-                        </dd>
+                        <dd>{formatBookingAmount(booking.amountInCents)}</dd>
                       </div>
 
                       <div>
@@ -4682,9 +4561,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                               ? "needs-response"
                               : ""
                         }`}
-                        aria-expanded={
-                          expandedMessagesBookingId === booking.id
-                        }
+                        aria-expanded={expandedMessagesBookingId === booking.id}
                         onClick={() => {
                           void toggleBookingMessages(booking.id);
                         }}
@@ -4705,9 +4582,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                         </span>
 
                         <span aria-hidden="true">
-                          {expandedMessagesBookingId === booking.id
-                            ? "▲"
-                            : "▼"}
+                          {expandedMessagesBookingId === booking.id ? "▲" : "▼"}
                         </span>
                       </button>
 
@@ -4740,8 +4615,7 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                                           ? "owner-message"
                                           : "customer-message"
                                     } ${
-                                      highlightedMessageId ===
-                                      bookingMessage.id
+                                      highlightedMessageId === bookingMessage.id
                                         ? "highlighted-unread-message"
                                         : ""
                                     }`}
@@ -4806,18 +4680,14 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                                 }));
                               }}
                               placeholder="Send a message about this booking."
-                              disabled={
-                                sendingMessageBookingId === booking.id
-                              }
+                              disabled={sendingMessageBookingId === booking.id}
                             />
                           </label>
 
                           <button
                             type="button"
                             className="primary-button"
-                            disabled={
-                              sendingMessageBookingId === booking.id
-                            }
+                            disabled={sendingMessageBookingId === booking.id}
                             onClick={() => {
                               void sendOwnerMessage(booking);
                             }}
@@ -4829,8 +4699,6 @@ async function createProfile(event: React.FormEvent<HTMLFormElement>) {
                         </div>
                       )}
                     </div>
-
-                    
                   </article>
                 ))}
               </div>

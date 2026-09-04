@@ -86,7 +86,7 @@ export async function sendBookingEmailWithAppointment(
     },
   );
 
-  console.log("EmailJS experience booking result:", result);
+  //console.log("EmailJS experience booking result:", result);
 
   if (result.status !== 200) {
     throw new Error(
@@ -242,7 +242,7 @@ export async function sendBookingDecisionEmail({
     },
   );
 
-  console.log("EmailJS booking decision result:", result);
+  //console.log("EmailJS booking decision result:", result);
 
   if (result.status !== 200) {
     throw new Error(
@@ -384,7 +384,7 @@ export async function sendPartnerRequestEmail({
     },
   );
 
-  console.log("EmailJS partner result:", result);
+  //console.log("EmailJS partner result:", result);
 
   if (result.status !== 200) {
     throw new Error(
@@ -470,7 +470,7 @@ export async function sendExperiencePartnerRequestSubmittedEmail({
     },
   );
 
-  console.log("EmailJS experience partner request result:", result);
+ //console.log("EmailJS experience partner request result:", result);
 
   if (result.status !== 200) {
     throw new Error(
@@ -561,7 +561,7 @@ export async function sendPartnerDecisionEmail({
     },
   );
 
-  console.log("EmailJS partner decision result:", result);
+  //console.log("EmailJS partner decision result:", result);
 
   if (result.status !== 200) {
     throw new Error(
@@ -671,7 +671,7 @@ export async function sendBookingPendingEmail({
     },
   );
 
-  console.log("EmailJS pending booking result:", result);
+  //console.log("EmailJS pending booking result:", result);
 
   if (result.status !== 200) {
     throw new Error(

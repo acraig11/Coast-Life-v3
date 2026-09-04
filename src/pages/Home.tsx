@@ -7,13 +7,13 @@ import { FaGolfBall, FaShip, FaFish } from "react-icons/fa";
  */
 async function fetchYoutubeEmbedUrl(rawUrl: string): Promise<string | null> {
   try {
-    console.log("Fetching from GitHub URL:", rawUrl);
+    //console.log("Fetching from GitHub URL:", rawUrl);
 
     const res = await fetch(`${rawUrl}?t=${Date.now()}`, {
       cache: "no-store",
     });
 
-    console.log("GitHub response status:", res.status, res.statusText);
+    //console.log("GitHub response status:", res.status, res.statusText);
 
     if (!res.ok) {
       console.error("Failed to fetch video URL:", res.status);
@@ -21,10 +21,10 @@ async function fetchYoutubeEmbedUrl(rawUrl: string): Promise<string | null> {
     }
 
     const text = await res.text();
-    console.log("Raw response text from GitHub:", text);
+    //console.log("Raw response text from GitHub:", text);
 
     const trimmed = text.trim();
-    console.log("Trimmed text:", trimmed);
+    //console.log("Trimmed text:", trimmed);
 
     // basic safety check
     if (!trimmed.includes("youtube.com")) {
@@ -58,12 +58,12 @@ export default function Home() {
 
   useEffect(() => {
     fetchYoutubeEmbedUrl(VIDEO_SOURCE_1).then((url) => {
-      console.log("Final videoUrl1 being set:", url);
+      //console.log("Final videoUrl1 being set:", url);
       setVideoUrl1(url);
     });
 
     fetchYoutubeEmbedUrl(VIDEO_SOURCE_2).then((url) => {
-      console.log("Final videoUrl2 being set:", url);
+      //console.log("Final videoUrl2 being set:", url);
       setVideoUrl2(url);
     });
   }, []);
@@ -97,8 +97,11 @@ export default function Home() {
   );
 
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding:"4px 12 12" }}>
-      <h1 style={{ marginBottom: 8, textAlign: "center" }}> Entertainment Content</h1>
+    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "4px 12 12" }}>
+      <h1 style={{ marginBottom: 8, textAlign: "center" }}>
+        {" "}
+        Entertainment Content
+      </h1>
 
       {/* 🎥 Two Featured Videos */}
       <div
@@ -113,80 +116,89 @@ export default function Home() {
         {videoUrl2 && <Video url={videoUrl2} title="Featured Video 2" />}
       </div>
       <SocialMedia />
-      <div className="quick-links"
-  style={{
-    display: "flex",
-    justifyContent: "center",
-    gap: "12px",
-    flexWrap: "wrap",
-    marginTop: "20px",
-  }}
->
-  <div>
-  <p> Quick Links</p>
-  </div>
-  <Link
-    to="/booking?experience=Golf"
-    style={{display: "flex",alignItems: "center",gap: "8px",padding: "10px 16px",background: "green",color: "white",textDecoration: "none",borderRadius:"10px" ,fontWeight: 600,
-    }}
-  >
-    <FaGolfBall />
-    Golf
-  </Link>
+      <div
+        className="quick-links"
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: "12px",
+          flexWrap: "wrap",
+          marginTop: "20px",
+        }}
+      >
+        <div>
+          <p> Quick Links</p>
+        </div>
+        <Link
+          to="/booking?experience=Golf"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "10px 16px",
+            background: "green",
+            color: "white",
+            textDecoration: "none",
+            borderRadius: "10px",
+            fontWeight: 600,
+          }}
+        >
+          <FaGolfBall />
+          Golf
+        </Link>
 
-  <Link
-    to="/booking?experience=Boat"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      padding: "10px 16px",
-      background: "teal",
-      color: "white",
-      textDecoration: "none",
-      borderRadius: "10px",
-      fontWeight: 600,
-    }}
-  >
-    <FaShip />
-    Boating
-  </Link>
+        <Link
+          to="/booking?experience=Boat"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "10px 16px",
+            background: "teal",
+            color: "white",
+            textDecoration: "none",
+            borderRadius: "10px",
+            fontWeight: 600,
+          }}
+        >
+          <FaShip />
+          Boating
+        </Link>
 
-  <Link
-    to="/booking?experience=Fishing"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      padding: "10px 16px",
-      background: "orange",
-      color: "white",
-      textDecoration: "none",
-      borderRadius: "10px",
-      fontWeight: 600,
-    }}
-  >
-    <FaFish />
-    Fishing
-  </Link>
-  <Link
-    to="/booking?"
-    style={{
-      display: "flex",
-      alignItems: "center",
-      gap: "8px",
-      padding: "10px 16px",
-      background: "orange",
-      color: "white",
-      textDecoration: "none",
-      borderRadius: "10px",
-      fontWeight: 600,
-    }}
-  >
-   
-   Other Experiences
-  </Link>
-</div>
+        <Link
+          to="/booking?experience=Fishing"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "10px 16px",
+            background: "orange",
+            color: "white",
+            textDecoration: "none",
+            borderRadius: "10px",
+            fontWeight: 600,
+          }}
+        >
+          <FaFish />
+          Fishing
+        </Link>
+        <Link
+          to="/booking?"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            padding: "10px 16px",
+            background: "orange",
+            color: "white",
+            textDecoration: "none",
+            borderRadius: "10px",
+            fontWeight: 600,
+          }}
+        >
+          Other Experiences
+        </Link>
+      </div>
     </div>
   );
 }

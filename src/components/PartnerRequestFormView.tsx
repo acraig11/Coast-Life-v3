@@ -43,13 +43,13 @@ export default function PartnerRequestFormView({
 
       setSubmitted(true);
 
-      console.log("Partner request submitted:", {
+      /*console.log("Partner request submitted:", {
         name,
         organization,
         email,
         phone,
         note,
-      });
+      });*/
     } catch (error) {
       console.error("Partner request email error:", error);
       setShowMailError(true);
