@@ -28,9 +28,9 @@ function App() {
         <Route path="user" element={<UserDashboard />} />
         <Route path="prizes" element={<Prizes />} />
         <Route path="partner" element={<Partner />} />
-      <Route path="offer-experiences"element={<OfferExperiences />}/>
-       <Route path="/booking/payment-success"element={<PaymentSuccess />}/>
-       <Route path="/booking/payment-cancelled"element={<PaymentCancelled />}/> 
+        <Route path="offer-experiences"element={<OfferExperiences />}/>
+        <Route path="/booking/payment-success"element={<PaymentSuccess />}/>
+        <Route path="/booking/payment-cancelled"element={<PaymentCancelled />}/> 
       </Route>
     </Routes>
   );
