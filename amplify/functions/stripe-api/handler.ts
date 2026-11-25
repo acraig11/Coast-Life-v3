@@ -69,7 +69,7 @@ type OwnerProfileRecord = {
 const dynamoDb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const s3Client = new S3Client({});
 const stripe = new Stripe(env.STRIPE_SECRET_KEY);
-
+const STRIPE_PUBLISHABLE_KEY = process.env.STRIPE_PUBLISHABLE_KEY?.trim();
 const COAST_LIFE_FEE_PERCENT = 10;
 
 function calculateCoastLifeFee(amountInCents: number): number {
@@ -420,7 +420,8 @@ async function handleCreateAccountSession(
     success: true,
     stripeAccountId,
     clientSecret: accountSession.client_secret,
-  });
+    publishableKey: STRIPE_PUBLISHABLE_KEY,
+});
 }
 
 async function handleStripeAccountStatus(
@@ -1644,15 +1645,16 @@ async function handleIOSCreatePaymentIntent(
         existingIntent.client_secret
       ) {
         return jsonResponse(200, {
-          success: true,
-          message: "Existing Stripe PaymentIntent reused.",
-          clientSecret: existingIntent.client_secret,
-          paymentIntentId: existingIntent.id,
-          amountInCents: booking.amountInCents ?? null,
-          currency: existingIntent.currency.toUpperCase(),
-          stripeAccountId,
-          reused: true,
-        });
+    success: true,
+    message: "Existing Stripe PaymentIntent reused.",
+    clientSecret: existingIntent.client_secret,
+    paymentIntentId: existingIntent.id,
+    amountInCents: booking.amountInCents ?? null,
+    currency: existingIntent.currency.toUpperCase(),
+    stripeAccountId,
+    publishableKey: STRIPE_PUBLISHABLE_KEY,
+    reused: true,
+});
       }
     } catch (error: unknown) {
       console.warn("Existing PaymentIntent could not be reused.", error);
@@ -1749,9 +1751,10 @@ async function handleIOSCreatePaymentIntent(
     coastLifeFeeInCents,
     coastLifeFeePercent: COAST_LIFE_FEE_PERCENT,
     stripeAccountId,
+    publishableKey: STRIPE_PUBLISHABLE_KEY,
     currency: "USD",
     reused: false,
-  });
+});
 }
 
 async function handleIOSConfirmPayment(

@@ -8,6 +8,7 @@ export const stripeApiFunction = defineFunction({
   environment: {
     STRIPE_SECRET_KEY: secret("STRIPE_SECRET_KEY"),
     STRIPE_WEBHOOK_SECRET: secret("STRIPE_WEBHOOK_SECRET"),
+    STRIPE_PUBLISHABLE_KEY: secret("STRIPE_PUBLISHABLE_KEY"),
 
     EMAILJS_SERVICE_ID: secret("EMAILJS_SERVICE_ID"),
     EMAILJS_TEMPLATE_ID: secret("EMAILJS_TEMPLATE_ID"),
