@@ -848,15 +848,14 @@ const navigate = useNavigate();
   }
 
   function closeCancellationDialog() {
-    if (cancellingBookingId) {
-      return;
-    }
-
     setBookingToCancel(null);
     setCancellationReason("");
   }
 
   async function cancelUnconfirmedBooking(booking: Booking) {
+    const trimmedReason = cancellationReason.trim();
+    closeCancellationDialog();
+
     try {
       setCancellingBookingId(booking.id);
       setMessage("");
@@ -908,6 +907,14 @@ const navigate = useNavigate();
         throw new Error("The booking could not be cancelled.");
       }
 
+      const cancelledBooking = bookingResult.data;
+
+      setBookings((current) =>
+        current.map((item) =>
+          item.id === cancelledBooking.id ? cancelledBooking : item,
+        ),
+      );
+
       if (calendarEvent) {
         const eventResult =
           await client.models.ExperienceCalendarEvent.update({
@@ -943,8 +950,6 @@ const navigate = useNavigate();
         );
       }
 
-      const trimmedReason = cancellationReason.trim();
-
       const messageResult =
         await client.models.BookingMessage.create({
           bookingId: booking.id,
@@ -967,14 +972,6 @@ const navigate = useNavigate();
         );
       }
 
-      const cancelledBooking = bookingResult.data;
-
-      setBookings((current) =>
-        current.map((item) =>
-          item.id === cancelledBooking.id ? cancelledBooking : item,
-        ),
-      );
-
       if (messageResult.data) {
         const createdMessage = messageResult.data;
 
@@ -986,9 +983,6 @@ const navigate = useNavigate();
           ],
         }));
       }
-
-      setBookingToCancel(null);
-      setCancellationReason("");
 
       setMessage(
         "The booking was cancelled and the appointment date is now available.",
@@ -1543,7 +1537,7 @@ const navigate = useNavigate();
                 <button
                   type="button"
                   style={styles.cancelBookingButton}
-                  disabled={cancellingBookingId === booking.id}
+                  disabled={cancellingBookingId !== null}
                   onClick={() => {
                     openCancellationDialog(booking);
                   }}
@@ -1644,7 +1638,6 @@ const navigate = useNavigate();
                   setCancellationReason(event.target.value);
                 }}
                 placeholder="Add a short explanation for the experience owner."
-                disabled={cancellingBookingId === bookingToCancel.id}
                 style={styles.messageComposer}
               />
             </label>
@@ -1653,7 +1646,6 @@ const navigate = useNavigate();
               <button
                 type="button"
                 onClick={closeCancellationDialog}
-                disabled={cancellingBookingId === bookingToCancel.id}
                 style={styles.keepBookingButton}
               >
                 Keep Booking
@@ -1664,12 +1656,9 @@ const navigate = useNavigate();
                 onClick={() => {
                   void cancelUnconfirmedBooking(bookingToCancel);
                 }}
-                disabled={cancellingBookingId === bookingToCancel.id}
                 style={styles.confirmCancelButton}
               >
-                {cancellingBookingId === bookingToCancel.id
-                  ? "Cancelling..."
-                  : "Confirm Cancellation"}
+                Confirm Cancellation
               </button>
             </div>
           </section>
