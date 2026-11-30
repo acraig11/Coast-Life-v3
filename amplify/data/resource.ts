@@ -1,6 +1,8 @@
 import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
 import { approveOwnerRequestFunction } from "../functions/approve-owner-request/resource";
 
+import { moderatorRewardsReportFunction } from "../functions/moderator-rewards-report/resource";
+
 const schema = a
   .schema({
     UserProfile: a
@@ -306,6 +308,17 @@ const schema = a
       .returns(a.string().required())
       .authorization((allow) => [allow.authenticated()])
       .handler(a.handler.function(approveOwnerRequestFunction)),
+    ModeratorRewardsRow: a.customType({
+      userId: a.string().required(),
+      pointsEarned: a.integer().required(),
+      pointsRedeemed: a.integer().required(),
+      balance: a.integer().required(),
+    }),
+    moderatorRewardsReport: a
+      .query()
+      .returns(a.ref("ModeratorRewardsRow").array().required())
+      .authorization((allow) => [allow.authenticated("userPools")])
+      .handler(a.handler.function(moderatorRewardsReportFunction)),
   })
   // Grants only this backend function access to the Data API.
   // Existing frontend model authorization rules remain unchanged.

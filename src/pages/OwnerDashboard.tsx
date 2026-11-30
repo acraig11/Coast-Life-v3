@@ -5,6 +5,7 @@ import "@aws-amplify/ui-react/styles.css";
 import { downloadData, getUrl, remove, uploadData } from "aws-amplify/storage";
 import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
 import { client } from "../lib/amplifyClient";
+import type { Schema } from "../../amplify/data/resource";
 import outputs from "../../amplify_outputs.json";
 import "./OwnerDashboard.css";
 import "./OwnerBookingRequests.css";
@@ -13,6 +14,11 @@ import {
   ConnectAccountOnboarding,
   ConnectComponentsProvider,
 } from "@stripe/react-connect-js";
+type RewardsReportState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; rows: Schema["ModeratorRewardsRow"]["type"][] };
+
 type OwnerProfile = Awaited<
   ReturnType<typeof client.models.ExperienceOwnerProfile.list>
 >["data"][number];
@@ -383,6 +389,10 @@ function DashboardContent({
     OwnerAccessRequest[]
   >([]);
   const rewardsReportDialog = useRef<HTMLDialogElement>(null);
+  const rewardsReportRequestId = useRef(0);
+  const [rewardsReport, setRewardsReport] = useState<RewardsReportState>({
+    status: "loading",
+  });
   const [showPartnerRequestHistory, setShowPartnerRequestHistory] =
     useState(false);
   const [partnerMessagesByRequest, setPartnerMessagesByRequest] = useState<
@@ -2854,6 +2864,36 @@ function DashboardContent({
     return <p>Checking owner dashboard access...</p>;
   }
 
+  async function loadRewardsReport() {
+    const requestId = ++rewardsReportRequestId.current;
+    setRewardsReport({ status: "loading" });
+
+    try {
+      const { data, errors } = await client.queries.moderatorRewardsReport();
+      if (requestId !== rewardsReportRequestId.current) return;
+
+      if (errors?.length || !data) {
+        setRewardsReport({ status: "error" });
+        return;
+      }
+
+      const rows = data.filter((row) => row != null);
+      rows.sort(
+        (a, b) => b.balance - a.balance || a.userId.localeCompare(b.userId),
+      );
+      setRewardsReport({ status: "ready", rows });
+    } catch {
+      if (requestId === rewardsReportRequestId.current) {
+        setRewardsReport({ status: "error" });
+      }
+    }
+  }
+
+  function openRewardsReport() {
+    rewardsReportDialog.current?.showModal();
+    void loadRewardsReport();
+  }
+
   if (ownerAccessStatus !== "APPROVED") {
     return (
       <main className="owner-dashboard">
@@ -3084,7 +3124,7 @@ function DashboardContent({
                   <button
                     type="button"
                     className="primary-button"
-                    onClick={() => rewardsReportDialog.current?.showModal()}
+                    onClick={openRewardsReport}
                   >
                     Rewards Report
                   </button>
@@ -4277,9 +4317,35 @@ function DashboardContent({
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td colSpan={4}>Rewards data is not connected yet.</td>
-                </tr>
+                {rewardsReport.status === "loading" && (
+                  <tr>
+                    <td colSpan={4} role="status">Loading rewards…</td>
+                  </tr>
+                )}
+                {rewardsReport.status === "error" && (
+                  <tr>
+                    <td colSpan={4}>
+                      <p role="alert">Could not load the rewards report.</p>
+                      <button type="button" onClick={() => void loadRewardsReport()}>
+                        Try again
+                      </button>
+                    </td>
+                  </tr>
+                )}
+                {rewardsReport.status === "ready" && (
+                  rewardsReport.rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={4}>No rewards records found.</td>
+                    </tr>
+                  ) : rewardsReport.rows.map((row) => (
+                    <tr key={row.userId}>
+                      <th scope="row">{row.userId}</th>
+                      <td>{row.pointsEarned.toLocaleString()}</td>
+                      <td>{row.pointsRedeemed.toLocaleString()}</td>
+                      <td>{row.balance.toLocaleString()}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

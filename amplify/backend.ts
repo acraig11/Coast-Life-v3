@@ -15,12 +15,20 @@ import { data } from "./data/resource";
 import { storage } from "./storage/resource";
 import { stripeApiFunction } from "./functions/stripe-api/resource";
 
+import { moderatorRewardsReportFunction } from "./functions/moderator-rewards-report/resource";
+
 const backend = defineBackend({
   auth,
   data,
   storage,
   stripeApiFunction,
+  moderatorRewardsReportFunction,
 });
+
+const userProfileTable = backend.data.resources.tables.UserProfile;
+const rewardsReport = backend.moderatorRewardsReportFunction;
+userProfileTable.grant(rewardsReport.resources.lambda, "dynamodb:Scan");
+rewardsReport.addEnvironment("USER_PROFILE_TABLE_NAME", userProfileTable.tableName);
 
 const apiStack = backend.createStack("stripe-api-stack");
 
