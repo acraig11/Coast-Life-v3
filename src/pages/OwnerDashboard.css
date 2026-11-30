@@ -541,3 +541,31 @@
   font-weight: 700;
   line-height: 1.45;
 }
+.rewards-report-dialog {
+  box-sizing: border-box;
+  width: min(48rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  color: #1e293b;
+}
+
+.rewards-report-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.rewards-report-table {
+  overflow-x: auto;
+}
+
+.rewards-report-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rewards-report-table th,
+.rewards-report-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}

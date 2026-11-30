@@ -382,6 +382,7 @@ function DashboardContent({
   const [partnerRequestHistory, setPartnerRequestHistory] = useState<
     OwnerAccessRequest[]
   >([]);
+  const rewardsReportDialog = useRef<HTMLDialogElement>(null);
   const [showPartnerRequestHistory, setShowPartnerRequestHistory] =
     useState(false);
   const [partnerMessagesByRequest, setPartnerMessagesByRequest] = useState<
@@ -2913,7 +2914,9 @@ function DashboardContent({
     <main className="owner-dashboard">
       <header className="owner-dashboard-header">
         <div>
-          <h1>Experience Owner Dashboard</h1>
+          <h1>
+            {isModerator ? "Moderator Dashboard" : "Experience Owner Dashboard"}
+          </h1>
           <p>Signed in as {userEmail}</p>
           <small>Dashboard version: Pending List 2026-07-31</small>
         </div>
@@ -3072,6 +3075,23 @@ function DashboardContent({
               </button>
             )}
           </section>
+
+          {isModerator && (
+            <section className="dashboard-section" aria-labelledby="user-rewards-title">
+              <div className="booking-requests-header">
+                <h2 id="user-rewards-title">User rewards</h2>
+                <div className="booking-requests-header-actions">
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => rewardsReportDialog.current?.showModal()}
+                  >
+                    Rewards Report
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
 
           {isModerator && (
             <section className="dashboard-section">
@@ -4230,6 +4250,40 @@ function DashboardContent({
             </div>
           </section>
         </div>
+      )}
+
+      {isModerator && (
+        <dialog
+          ref={rewardsReportDialog}
+          className="rewards-report-dialog"
+          aria-labelledby="rewards-report-title"
+        >
+          <header className="booking-history-header">
+            <h2 id="rewards-report-title">Rewards Report</h2>
+            <form method="dialog">
+              <button type="submit" className="primary-button">
+                Close
+              </button>
+            </form>
+          </header>
+          <div className="rewards-report-table">
+            <table aria-labelledby="rewards-report-title">
+              <thead>
+                <tr>
+                  <th scope="col">User</th>
+                  <th scope="col">Points earned</th>
+                  <th scope="col">Points redeemed</th>
+                  <th scope="col">Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colSpan={4}>Rewards data is not connected yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </dialog>
       )}
 
       {isModerator && showPartnerRequestHistory && (

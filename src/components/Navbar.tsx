@@ -12,6 +12,7 @@ const MODERATOR_USER_ID =
 
 function Navbar() {
   const [loggedIn, setLoggedIn] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -30,6 +31,7 @@ function Navbar() {
 
         case "signedOut":
           setLoggedIn(false);
+          setIsModerator(false);
           setIsOwner(false);
           setIsCheckingAuth(false);
           break;
@@ -47,7 +49,10 @@ function Navbar() {
 
       setLoggedIn(true);
 
-      if (currentUser.userId === MODERATOR_USER_ID) {
+      const moderator = currentUser.userId === MODERATOR_USER_ID;
+      setIsModerator(moderator);
+
+      if (moderator) {
         setIsOwner(true);
         return;
       }
@@ -79,6 +84,7 @@ function Navbar() {
       );
     } catch {
       setLoggedIn(false);
+      setIsModerator(false);
       setIsOwner(false);
     } finally {
       setIsCheckingAuth(false);
@@ -89,6 +95,7 @@ function Navbar() {
     try {
       await signOut();
       setLoggedIn(false);
+      setIsModerator(false);
       setIsOwner(false);
       navigate("/");
     } catch (error) {
@@ -127,7 +134,7 @@ function Navbar() {
 
         {!isCheckingAuth && loggedIn && isOwner && (
           <Link className="nav-link" to="/owner">
-            Experience-Owner Dashboard
+            {isModerator ? "Moderator Dashboard" : "Experience-Owner Dashboard"}
           </Link>
         )}
 
