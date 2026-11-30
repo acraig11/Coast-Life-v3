@@ -10,6 +10,20 @@ const MODERATOR_USER_ID = "14588428-20f1-706f-f6d7-308f21156444";
 const cognito = new CognitoIdentityProviderClient({});
 const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
+type ProfileDetails = {
+  firstName: string | null;
+  lastName: string | null;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  zip: string | null;
+  phoneNumber: string | null;
+};
+
+function profileText(value: unknown): string | null {
+  return typeof value === "string" ? value.trim() || null : null;
+}
+
 type RewardsRow = {
   userId: string;
   email: string | null;
@@ -31,9 +45,15 @@ export const handler: Schema["moderatorRewardsReport"]["functionHandler"] =
     }
 
     const rows = new Map<string, RewardsRow>();
+    const profiles = new Map<
+      string,
+      { updatedAt: string; id: string; details: ProfileDetails }
+    >();
     for await (const page of paginateScan({ client }, {
       TableName: tableName,
-      ProjectionExpression: "userId, rewardPoints",
+      ProjectionExpression:
+        "id, userId, rewardPoints, updatedAt, firstName, lastName, #address, city, #state, zip, phoneNumber",
+      ExpressionAttributeNames: { "#address": "address", "#state": "state" },
     })) {
       for (const record of page.Items ?? []) {
         const { userId, rewardPoints } = record;
@@ -51,6 +71,28 @@ export const handler: Schema["moderatorRewardsReport"]["functionHandler"] =
         row.pointsRedeemed += Math.max(-points, 0);
         row.balance += points;
         rows.set(userId, row);
+
+        const details: ProfileDetails = {
+          firstName: profileText(record.firstName),
+          lastName: profileText(record.lastName),
+          address: profileText(record.address),
+          city: profileText(record.city),
+          state: profileText(record.state),
+          zip: profileText(record.zip),
+          phoneNumber: profileText(record.phoneNumber),
+        };
+        if (!Object.values(details).some(Boolean)) continue;
+
+        const updatedAt = profileText(record.updatedAt) ?? "";
+        const id = profileText(record.id) ?? "";
+        const previous = profiles.get(userId);
+        if (
+          !previous ||
+          updatedAt > previous.updatedAt ||
+          (updatedAt === previous.updatedAt && id > previous.id)
+        ) {
+          profiles.set(userId, { updatedAt, id, details });
+        }
       }
     }
 
@@ -72,5 +114,8 @@ export const handler: Schema["moderatorRewardsReport"]["functionHandler"] =
       }
     }
 
-    return [...rows.values()];
+    return [...rows.values()].map((row) => ({
+      ...row,
+      ...profiles.get(row.userId)?.details,
+    }));
   };

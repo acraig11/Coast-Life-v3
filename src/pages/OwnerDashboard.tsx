@@ -4311,6 +4311,10 @@ function DashboardContent({
               <thead>
                 <tr>
                   <th scope="col">Email address</th>
+                  <th scope="col">First name</th>
+                  <th scope="col">Last name</th>
+                  <th scope="col">Address</th>
+                  <th scope="col">Phone number</th>
                   <th scope="col">Points earned</th>
                   <th scope="col">Points redeemed</th>
                   <th scope="col">Balance</th>
@@ -4319,12 +4323,12 @@ function DashboardContent({
               <tbody>
                 {rewardsReport.status === "loading" && (
                   <tr>
-                    <td colSpan={4} role="status">Loading rewards…</td>
+                    <td colSpan={8} role="status">Loading rewards…</td>
                   </tr>
                 )}
                 {rewardsReport.status === "error" && (
                   <tr>
-                    <td colSpan={4}>
+                    <td colSpan={8}>
                       <p role="alert">Could not load the rewards report.</p>
                       <button type="button" onClick={() => void loadRewardsReport()}>
                         Try again
@@ -4335,16 +4339,27 @@ function DashboardContent({
                 {rewardsReport.status === "ready" && (
                   rewardsReport.rows.length === 0 ? (
                     <tr>
-                      <td colSpan={4}>No rewards records found.</td>
+                      <td colSpan={8}>No rewards records found.</td>
                     </tr>
-                  ) : rewardsReport.rows.map((row) => (
-                    <tr key={row.userId}>
-                      <th scope="row">{row.email || "Email unavailable"}</th>
-                      <td>{row.pointsEarned.toLocaleString()}</td>
-                      <td>{row.pointsRedeemed.toLocaleString()}</td>
-                      <td>{row.balance.toLocaleString()}</td>
-                    </tr>
-                  ))
+                  ) : rewardsReport.rows.map((row) => {
+                    const region = [row.state, row.zip].filter(Boolean).join(" ");
+                    const address = [row.address, row.city, region]
+                      .filter(Boolean)
+                      .join(", ");
+
+                    return (
+                      <tr key={row.userId}>
+                        <th scope="row">{row.email || "Email unavailable"}</th>
+                        <td>{row.firstName || "—"}</td>
+                        <td>{row.lastName || "—"}</td>
+                        <td>{address || "—"}</td>
+                        <td>{row.phoneNumber ?? ""}</td>
+                        <td>{row.pointsEarned.toLocaleString()}</td>
+                        <td>{row.pointsRedeemed.toLocaleString()}</td>
+                        <td>{row.balance.toLocaleString()}</td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

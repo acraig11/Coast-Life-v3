@@ -311,6 +311,13 @@ const schema = a
     ModeratorRewardsRow: a.customType({
       userId: a.string().required(),
       email: a.email(),
+      firstName: a.string(),
+      lastName: a.string(),
+      address: a.string(),
+      city: a.string(),
+      state: a.string(),
+      zip: a.string(),
+      phoneNumber: a.string(),
       pointsEarned: a.integer().required(),
       pointsRedeemed: a.integer().required(),
       balance: a.integer().required(),

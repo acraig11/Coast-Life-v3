@@ -543,7 +543,7 @@
 }
 .rewards-report-dialog {
   box-sizing: border-box;
-  width: min(48rem, calc(100% - 2rem));
+  width: min(68rem, calc(100% - 2rem));
   padding: 1.25rem;
   border: 0;
   border-radius: 1rem;
