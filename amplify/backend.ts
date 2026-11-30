@@ -29,6 +29,9 @@ const userProfileTable = backend.data.resources.tables.UserProfile;
 const rewardsReport = backend.moderatorRewardsReportFunction;
 userProfileTable.grant(rewardsReport.resources.lambda, "dynamodb:Scan");
 rewardsReport.addEnvironment("USER_PROFILE_TABLE_NAME", userProfileTable.tableName);
+const rewardsUserPool = backend.auth.resources.userPool;
+rewardsUserPool.grant(rewardsReport.resources.lambda, "cognito-idp:ListUsers");
+rewardsReport.addEnvironment("USER_POOL_ID", rewardsUserPool.userPoolId);
 
 const apiStack = backend.createStack("stripe-api-stack");
 

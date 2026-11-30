@@ -310,6 +310,7 @@ const schema = a
       .handler(a.handler.function(approveOwnerRequestFunction)),
     ModeratorRewardsRow: a.customType({
       userId: a.string().required(),
+      email: a.email(),
       pointsEarned: a.integer().required(),
       pointsRedeemed: a.integer().required(),
       balance: a.integer().required(),

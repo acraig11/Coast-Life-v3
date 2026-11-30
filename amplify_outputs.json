@@ -1738,7 +1738,59 @@
           ]
         }
       },
-      "nonModels": {},
+      "nonModels": {
+        "ModeratorRewardsRow": {
+          "name": "ModeratorRewardsRow",
+          "fields": {
+            "userId": {
+              "name": "userId",
+              "isArray": false,
+              "type": "String",
+              "isRequired": true,
+              "attributes": []
+            },
+            "email": {
+              "name": "email",
+              "isArray": false,
+              "type": "AWSEmail",
+              "isRequired": false,
+              "attributes": []
+            },
+            "pointsEarned": {
+              "name": "pointsEarned",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": true,
+              "attributes": []
+            },
+            "pointsRedeemed": {
+              "name": "pointsRedeemed",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": true,
+              "attributes": []
+            },
+            "balance": {
+              "name": "balance",
+              "isArray": false,
+              "type": "Int",
+              "isRequired": true,
+              "attributes": []
+            }
+          }
+        }
+      },
+      "queries": {
+        "moderatorRewardsReport": {
+          "name": "moderatorRewardsReport",
+          "isArray": true,
+          "type": {
+            "nonModel": "ModeratorRewardsRow"
+          },
+          "isRequired": false,
+          "isArrayNullable": false
+        }
+      },
       "mutations": {
         "approveOwnerRequest": {
           "name": "approveOwnerRequest",

@@ -2879,7 +2879,7 @@ function DashboardContent({
 
       const rows = data.filter((row) => row != null);
       rows.sort(
-        (a, b) => b.balance - a.balance || a.userId.localeCompare(b.userId),
+        (a, b) => b.balance - a.balance || (a.email ?? "").localeCompare(b.email ?? ""),
       );
       setRewardsReport({ status: "ready", rows });
     } catch {
@@ -4310,7 +4310,7 @@ function DashboardContent({
             <table aria-labelledby="rewards-report-title">
               <thead>
                 <tr>
-                  <th scope="col">User</th>
+                  <th scope="col">Email address</th>
                   <th scope="col">Points earned</th>
                   <th scope="col">Points redeemed</th>
                   <th scope="col">Balance</th>
@@ -4339,7 +4339,7 @@ function DashboardContent({
                     </tr>
                   ) : rewardsReport.rows.map((row) => (
                     <tr key={row.userId}>
-                      <th scope="row">{row.userId}</th>
+                      <th scope="row">{row.email || "Email unavailable"}</th>
                       <td>{row.pointsEarned.toLocaleString()}</td>
                       <td>{row.pointsRedeemed.toLocaleString()}</td>
                       <td>{row.balance.toLocaleString()}</td>
