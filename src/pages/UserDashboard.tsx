@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent, HTMLInputTypeAttribute } from "react";
 import { fetchAuthSession, getCurrentUser } from "aws-amplify/auth";
+import { Hub } from "aws-amplify/utils";
 import { Authenticator } from "@aws-amplify/ui-react";
 import "@aws-amplify/ui-react/styles.css";
 import { generateClient } from "aws-amplify/data";
@@ -600,6 +601,11 @@ function UserDashboard() {
         await loadProfile();
         setMessage("User profile created.");
       }
+
+      Hub.dispatch("profile", {
+        event: "saved",
+        data: { userId: currentUser.userId, firstName: trimmedFirstName },
+      });
 
       setIsEditing(false);
     } catch (error) {

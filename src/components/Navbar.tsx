@@ -1,7 +1,7 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { FaCompass, FaEnvelope, FaGift, FaHome, FaUser } from "react-icons/fa";
-import { getCurrentUser, signOut } from "aws-amplify/auth";
+import { useEffect, useRef, useState } from "react";
+import { FaChevronDown, FaCompass, FaEnvelope, FaGift, FaHome, FaUser } from "react-icons/fa";
+import { getCurrentUser, signOut, type AuthUser } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../../amplify/data/resource";
@@ -11,8 +11,123 @@ const client = generateClient<Schema>();
 const MODERATOR_USER_ID =
   "14588428-20f1-706f-f6d7-308f21156444";
 
+async function loadFirstName(user: AuthUser) {
+  const byUser = await client.models.UserProfile.list({
+    filter: { userId: { eq: user.userId } },
+    selectionSet: ["firstName", "updatedAt"] as const,
+  });
+  if (byUser.errors?.length) return "";
+
+  const latestFirstName = (
+    profiles: ReadonlyArray<{ firstName?: string | null; updatedAt: string }>,
+  ) => profiles
+    .filter((profile) => profile.firstName?.trim())
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]?.firstName?.trim() ?? "";
+
+  const firstName = latestFirstName(byUser.data);
+  const email = user.signInDetails?.loginId?.trim().toLowerCase();
+  if (firstName || !email) return firstName;
+
+  const legacy = await client.models.UserProfile.list({
+    filter: { ownerEmail: { eq: email } },
+    selectionSet: ["firstName", "updatedAt"] as const,
+  });
+  return legacy.errors?.length ? "" : latestFirstName(legacy.data);
+}
+
+function AccountMenu({
+  user,
+  profilePath,
+  onSignOut,
+}: {
+  user: AuthUser;
+  profilePath: string;
+  onSignOut: () => Promise<void>;
+}) {
+  const [firstName, setFirstName] = useState("");
+  const disclosure = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    let profileUpdated = false;
+    const stopListening = Hub.listen("profile", ({ payload }) => {
+      const details = payload.data;
+      if (
+        payload.event === "saved" &&
+        details && typeof details === "object" &&
+        "userId" in details && details.userId === user.userId &&
+        "firstName" in details && typeof details.firstName === "string"
+      ) {
+        profileUpdated = true;
+        setFirstName(details.firstName);
+      }
+    });
+
+    void loadFirstName(user)
+      .then((name) => {
+        if (active && !profileUpdated) setFirstName(name);
+      })
+      .catch((error) => console.error("Could not load the account name:", error));
+
+    function closeOutside(event: PointerEvent) {
+      const menu = disclosure.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    return () => {
+      active = false;
+      stopListening();
+      document.removeEventListener("pointerdown", closeOutside);
+    };
+  }, [user]);
+
+  function closeMenu() {
+    if (disclosure.current) disclosure.current.open = false;
+    summary.current?.focus();
+  }
+
+  return (
+    <details
+      className="coast-account"
+      ref={disclosure}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && event.currentTarget.open) {
+          event.preventDefault();
+          closeMenu();
+        }
+      }}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          event.currentTarget.open = false;
+        }
+      }}
+    >
+      <summary className="coast-account__trigger" ref={summary}>
+        <span className="coast-account__avatar" aria-hidden="true">
+          {firstName ? Array.from(firstName)[0].toLocaleUpperCase() : <FaUser />}
+        </span>
+        <span className="coast-account__name">{firstName || "Account"}</span>
+        <FaChevronDown aria-hidden="true" />
+      </summary>
+      <div className="coast-account__actions">
+        <Link to={profilePath} onClick={closeMenu}>Profile</Link>
+        <button type="button" onClick={() => {
+          closeMenu();
+          void onSignOut();
+        }}>
+          Sign Out
+        </button>
+      </div>
+    </details>
+  );
+}
+
 function Navbar({ isIOS }: { isIOS: boolean }) {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isOwner, setIsOwner] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -30,7 +145,7 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
           break;
 
         case "signedOut":
-          setLoggedIn(false);
+          setUser(null);
           setIsOwner(false);
           setIsCheckingAuth(false);
           break;
@@ -46,7 +161,7 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
 
       const currentUser = await getCurrentUser();
 
-      setLoggedIn(true);
+      setUser(currentUser);
 
       const moderator = currentUser.userId === MODERATOR_USER_ID;
 
@@ -81,7 +196,7 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
           latestRequest?.status === "APPROVED",
       );
     } catch {
-      setLoggedIn(false);
+      setUser(null);
       setIsOwner(false);
     } finally {
       setIsCheckingAuth(false);
@@ -91,7 +206,7 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
   async function handleLogout() {
     try {
       await signOut();
-      setLoggedIn(false);
+      setUser(null);
       setIsOwner(false);
       navigate("/");
     } catch (error) {
@@ -99,18 +214,10 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
     }
   }
 
-  const logoutButton = !isCheckingAuth && loggedIn && (
-    <button
-      className="nav-link coast-header__logout"
-      type="button"
-      onClick={handleLogout}
-    >
-      Logout
-    </button>
-  );
+  const profilePath = isOwner ? "/owner" : "/user";
 
   return (
-    <header className="coast-header">
+    <header className={isIOS ? "coast-header" : "coast-header coast-header--web"}>
       <div className="coast-header__inner">
         <Link className="coast-header__logo" to="/" aria-label="Coast Life home">
           <img src="/images/logo2.png" alt="Coast Life" width="280" height="70" />
@@ -137,20 +244,31 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
             {isIOS ? "Merch" : "Free Merchandise"}
           </NavLink>
 
-          {!isCheckingAuth && (
+          {isIOS && !isCheckingAuth && (
             <NavLink
               className="nav-link"
-              to={loggedIn ? (isOwner ? "/owner" : "/user") : "/login"}
+              to={user ? profilePath : "/login"}
             >
-              {isIOS && <FaUser aria-hidden="true" />}
-              {loggedIn ? "Profile" : "Login"}
+              <FaUser aria-hidden="true" />
+              {user ? "Profile" : "Sign In"}
             </NavLink>
           )}
-
-          {!isIOS && logoutButton}
         </nav>
 
-        {isIOS && logoutButton}
+        {!isCheckingAuth && (
+          user ? (
+            <AccountMenu
+              key={user.userId}
+              user={user}
+              profilePath={profilePath}
+              onSignOut={handleLogout}
+            />
+          ) : (
+            <NavLink className="nav-link coast-header__sign-in" to="/login">
+              Sign In
+            </NavLink>
+          )
+        )}
       </div>
     </header>
   );

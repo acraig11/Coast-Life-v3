@@ -60,11 +60,45 @@
   }
 }
 
-.coast-header__logout {
-  border: 0;
-  background: transparent;
-  font-family: inherit;
-  cursor: pointer;
+.coast-header--web .coast-header__inner {
+  display: grid;
+  grid-template-areas: "logo navigation account";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.coast-header--web .coast-header__logo {
+  grid-area: logo;
+  justify-self: start;
+}
+
+.coast-header--web .coast-header__nav {
+  grid-area: navigation;
+  justify-content: flex-end;
+}
+
+.coast-header--web .coast-account,
+.coast-header--web .coast-header__sign-in {
+  grid-area: account;
+  justify-self: end;
+  max-width: 10rem;
+}
+
+@media (max-width: 660px) {
+  .coast-header--web .coast-header__inner {
+    grid-template-areas:
+      "logo account"
+      "navigation navigation";
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .coast-header--web .coast-header__nav {
+    justify-content: center;
+  }
+
+  .coast-header--web .coast-account {
+    max-width: min(100%, 10rem);
+  }
 }
 
 .site-layout--ios .coast-header__inner {
@@ -113,4 +147,92 @@
   flex: none;
   width: 20px;
   height: 20px;
+}
+
+.coast-account {
+  position: relative;
+  min-width: 0;
+  max-width: 50%;
+}
+
+.coast-account__trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  border-radius: 0.65rem;
+  color: var(--coast-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.coast-account__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.coast-account__trigger > svg {
+  flex: none;
+  width: 0.65rem;
+}
+
+.coast-account__avatar {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--coast-mist);
+  color: var(--coast-teal);
+}
+
+.coast-account__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coast-account__actions {
+  position: absolute;
+  z-index: 101;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-end: 0;
+  min-width: 9rem;
+  padding: 0.25rem;
+  border: 1px solid var(--coast-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 6px 22px rgba(18, 48, 61, 0.16);
+}
+
+.coast-account__actions a,
+.coast-account__actions button {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--coast-ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.coast-account__trigger:hover,
+.coast-account[open] .coast-account__trigger,
+.coast-account__actions a:hover,
+.coast-account__actions button:hover {
+  background: var(--coast-mist);
+}
+
+.coast-account__trigger:focus-visible {
+  outline: 2px solid #007e77;
+  outline-offset: 3px;
 }
