@@ -1,0 +1,226 @@
+.coast-home {
+  width: min(var(--coast-width), calc(100% - 2 * var(--coast-gutter)));
+  color: var(--coast-ink);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 1rem;
+}
+
+.coast-home__hero {
+  color: #fff;
+  background: #103541;
+  border-radius: 1.5rem;
+  grid-template-columns: 1fr 1fr;
+  display: grid;
+  overflow: hidden;
+}
+
+.coast-home__intro {
+  align-self: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.coast-home__intro h1 {
+  letter-spacing: -0.045em;
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(2.75rem, 5.8vw, 5.25rem);
+  font-weight: 400;
+  line-height: 0.98;
+}
+
+.coast-home__intro p {
+  color: #d2e9e8;
+  max-width: 29ch;
+  margin: 1.2rem 0 1.5rem;
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.coast-home__cta {
+  color: #083e3b;
+  background: #bbede0;
+  border-radius: 0.6rem;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.25rem 1.1rem;
+  font-weight: 750;
+  text-decoration: none;
+  display: inline-flex;
+}
+
+.coast-home__cta:hover {
+  background: #e1f8f0;
+}
+
+.coast-home .coast-home__cta:focus-visible {
+  outline-color: #e1f8f0;
+}
+
+.coast-home__hero-photo {
+  min-height: 20rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.coast-home__hero-photo img {
+  object-fit: cover;
+  object-position: center 49%;
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: absolute;
+  inset: 0;
+  transform: scale(1.07);
+}
+
+.coast-home__quick-links {
+  border: 1px solid var(--coast-line);
+  background: var(--coast-mist);
+  border-radius: 0.9rem;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding: 0.65rem;
+  display: grid;
+}
+
+.coast-home__quick-links p {
+  margin: 0;
+  padding-inline: 0.7rem;
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.coast-home__quick-links a {
+  border: 1px solid var(--coast-line);
+  min-height: 44px;
+  color: var(--coast-ink);
+  text-align: center;
+  background: #fff;
+  border-radius: 0.55rem;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  display: flex;
+}
+
+.coast-home__quick-links a:hover,
+.coast-home .social-card:hover {
+  background: #f0faf7;
+  border-color: #75a8a3;
+}
+
+.coast-home__quick-links svg {
+  color: var(--coast-teal);
+  flex: none;
+}
+
+.coast-home__entertainment {
+  margin-top: clamp(2rem, 4.5vw, 3.4rem);
+}
+
+.coast-home__entertainment h2 {
+  letter-spacing: -0.035em;
+  margin: 0 0 0.95rem;
+  font-family: Georgia, serif;
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+.coast-home__video-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  display: grid;
+}
+
+.coast-home__video {
+  aspect-ratio: 16/9;
+  background: var(--coast-ink);
+  border: 0;
+  border-radius: 1rem;
+  width: 100%;
+  display: block;
+}
+
+.coast-home .social-page {
+  border: 1px solid var(--coast-line);
+  background: #f4f9f8;
+  border-radius: 1rem;
+  margin-top: 2rem;
+  padding: 1.25rem;
+}
+
+.coast-home .subtitle {
+  color: #385460;
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+}
+
+.coast-home .social-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.55rem;
+}
+
+.coast-home .social-card {
+  border: 1px solid var(--coast-line);
+  min-height: 44px;
+  box-shadow: none;
+  color: var(--coast-ink);
+  border-radius: 0.55rem;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.25rem 0.45rem;
+  transition: none;
+}
+
+.coast-home .social-card:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.coast-home .social-icon {
+  margin: 0;
+  font-size: 1.15rem;
+  display: flex;
+}
+
+.coast-home .social-card span {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 680px) {
+  .coast-home__hero,
+  .coast-home__video-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coast-home__hero-photo {
+    aspect-ratio: 16/9;
+    min-height: 0;
+  }
+
+  .coast-home__quick-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .coast-home__quick-links p {
+    grid-column: 1/-1;
+    padding-inline: 0.2rem;
+  }
+
+  .coast-home .social-page {
+    padding: 1rem 0.65rem;
+  }
+
+  .coast-home .social-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,7 +1,29 @@
 import { useEffect, useState } from "react";
 import SocialMedia from "../components/SocialMedia";
 import { Link } from "react-router-dom";
-import { FaGolfBall, FaShip, FaFish } from "react-icons/fa";
+import { FaGolfBall, FaShip, FaFish, FaCompass } from "react-icons/fa";
+import "./home.css";
+
+const quickLinks = [
+  { label: "Golf", to: "/booking?experience=Golf", Icon: FaGolfBall },
+  { label: "Boating", to: "/booking?experience=Boat", Icon: FaShip },
+  { label: "Fishing", to: "/booking?experience=Fishing", Icon: FaFish },
+  { label: "Other Experiences", to: "/booking?", Icon: FaCompass },
+];
+
+function Video({ url, title }: { url: string; title: string }) {
+  return (
+    <iframe
+      className="coast-home__video"
+      src={url}
+      title={title}
+      loading="lazy"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowFullScreen
+    />
+  );
+}
+
 /**
  * Fetch a YouTube embed URL from a GitHub raw text file
  */
@@ -68,137 +90,39 @@ export default function Home() {
     });
   }, []);
 
-  const Video = ({ url, title }: { url: string; title: string }) => (
-    <div
-      style={{
-        position: "relative",
-        paddingBottom: "56.25%", // 16:9
-        height: 0,
-        overflow: "hidden",
-        borderRadius: 12,
-        boxShadow: "0 6px 20px rgba(0,0,0,0.12)",
-      }}
-    >
-      <iframe
-        src={url}
-        title={title}
-        loading="lazy"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          border: "none",
-        }}
-      />
-    </div>
-  );
-
   return (
-    <div style={{ maxWidth: 1100, margin: "0 auto", padding: "4px 12 12" }}>
-      <h1 style={{ marginBottom: 8, textAlign: "center" }}>
-        {" "}
-        Entertainment Content
-      </h1>
-
-      {/* 🎥 Two Featured Videos */}
-      <div
-        style={{
-          marginTop: 0,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-          gap: 16,
-        }}
-      >
-        {videoUrl1 && <Video url={videoUrl1} title="Featured Video 1" />}
-        {videoUrl2 && <Video url={videoUrl2} title="Featured Video 2" />}
-      </div>
-      <SocialMedia />
-      <div
-        className="quick-links"
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          gap: "12px",
-          flexWrap: "wrap",
-          marginTop: "20px",
-        }}
-      >
-        <div>
-          <p> Quick Links</p>
+    <div className="coast-home">
+      <section className="coast-home__hero" aria-labelledby="coast-home-title">
+        <div className="coast-home__intro">
+          <h1 id="coast-home-title">Make a day of it.</h1>
+          <p>Find your next day on the water or round on the green with Coast Life.</p>
+          <Link className="coast-home__cta" to="/booking">
+            Explore Experiences
+          </Link>
         </div>
-        <Link
-          to="/booking?experience=Golf"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "10px 16px",
-            background: "green",
-            color: "white",
-            textDecoration: "none",
-            borderRadius: "10px",
-            fontWeight: 600,
-          }}
-        >
-          <FaGolfBall />
-          Golf
-        </Link>
+        <div className="coast-home__hero-photo">
+          <img src="/images/coastal-cruiser.png" alt="" />
+        </div>
+      </section>
 
-        <Link
-          to="/booking?experience=Boat"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "10px 16px",
-            background: "teal",
-            color: "white",
-            textDecoration: "none",
-            borderRadius: "10px",
-            fontWeight: 600,
-          }}
-        >
-          <FaShip />
-          Boating
-        </Link>
+      <nav className="coast-home__quick-links" aria-label="Quick Links">
+        <p>Quick Links</p>
+        {quickLinks.map(({ label, to, Icon }) => (
+          <Link key={label} to={to}>
+            <Icon aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </nav>
 
-        <Link
-          to="/booking?experience=Fishing"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "10px 16px",
-            background: "orange",
-            color: "white",
-            textDecoration: "none",
-            borderRadius: "10px",
-            fontWeight: 600,
-          }}
-        >
-          <FaFish />
-          Fishing
-        </Link>
-        <Link
-          to="/booking?"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            padding: "10px 16px",
-            background: "orange",
-            color: "white",
-            textDecoration: "none",
-            borderRadius: "10px",
-            fontWeight: 600,
-          }}
-        >
-          Other Experiences
-        </Link>
-      </div>
+      <section className="coast-home__entertainment" aria-labelledby="coast-home-entertainment">
+        <h2 id="coast-home-entertainment">Entertainment Content</h2>
+        <div className="coast-home__video-grid">
+          {videoUrl1 && <Video url={videoUrl1} title="Featured Video 1" />}
+          {videoUrl2 && <Video url={videoUrl2} title="Featured Video 2" />}
+        </div>
+      </section>
+      <SocialMedia />
     </div>
   );
 }

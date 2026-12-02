@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getCurrentUser, signOut } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
@@ -104,58 +104,60 @@ function Navbar() {
   }
 
   return (
-    <header>
-      <div className="logo">
-        <img src="/images/logo2.png" alt="Coast Life" />
+    <header className="coast-header">
+      <div className="coast-header__inner">
+        <Link className="coast-header__logo" to="/" aria-label="Coast Life home">
+          <img src="/images/logo2.png" alt="Coast Life" width="280" height="70" />
+        </Link>
+
+        <nav className="coast-header__nav" aria-label="Main navigation">
+          <NavLink className="nav-link" to="/" end>
+            Home
+          </NavLink>
+
+          <NavLink className="nav-link" to="/contact">
+            Contact
+          </NavLink>
+
+          <NavLink className="nav-link" to="/booking">
+            Experiences
+          </NavLink>
+
+          <NavLink className="nav-link" to="/freeMerchandise">
+            Free Merchandise
+          </NavLink>
+
+          {!isCheckingAuth && loggedIn && (
+            <Link className="nav-link" to="/user">
+              User Dashboard
+            </Link>
+          )}
+
+          {!isCheckingAuth && loggedIn && isOwner && (
+            <Link className="nav-link" to="/owner">
+              {isModerator ? "Moderator Dashboard" : "Experience-Owner Dashboard"}
+            </Link>
+          )}
+
+          {!isCheckingAuth &&
+            (loggedIn ? (
+              <Link
+                className="nav-link"
+                to="/"
+                onClick={async (event) => {
+                  event.preventDefault();
+                  await handleLogout();
+                }}
+              >
+                Logout
+              </Link>
+            ) : (
+              <Link className="nav-link" to="/login">
+                Login
+              </Link>
+            ))}
+        </nav>
       </div>
-
-      <nav className="nav">
-        <Link className="nav-link" to="/">
-          Home
-        </Link>
-
-        <Link className="nav-link" to="/contact">
-          Contact
-        </Link>
-
-        <Link className="nav-link" to="/booking">
-          Experiences
-        </Link>
-
-        <Link className="nav-link" to="/freeMerchandise">
-          Free Merchandise
-        </Link>
-
-        {!isCheckingAuth && loggedIn && (
-          <Link className="nav-link" to="/user">
-            User Dashboard
-          </Link>
-        )}
-
-        {!isCheckingAuth && loggedIn && isOwner && (
-          <Link className="nav-link" to="/owner">
-            {isModerator ? "Moderator Dashboard" : "Experience-Owner Dashboard"}
-          </Link>
-        )}
-
-        {!isCheckingAuth &&
-          (loggedIn ? (
-            <Link
-              className="nav-link"
-              to="/"
-              onClick={async (event) => {
-                event.preventDefault();
-                await handleLogout();
-              }}
-            >
-              Logout
-            </Link>
-          ) : (
-            <Link className="nav-link" to="/login">
-              Login
-            </Link>
-          ))}
-      </nav>
     </header>
   );
 }
