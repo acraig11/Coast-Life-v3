@@ -2962,6 +2962,14 @@ function DashboardContent({
         </div>
 
         <div className="owner-dashboard-header-actions">
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() => navigate("/user", { state: { fromOwnerDashboard: true } })}
+          >
+            Profile
+          </button>
+
           {stripeSetupState === "CHECKING" && (
             <span>Checking Stripe payments...</span>
           )}
@@ -3080,42 +3088,6 @@ function DashboardContent({
         </section>
       ) : (
         <>
-          <section className="dashboard-section">
-            <h2>Owner Profile</h2>
-
-            <p>
-              <strong>Name:</strong> {profile.name}
-            </p>
-
-            <p>
-              <strong>Email:</strong> {profile.email}
-            </p>
-
-            <p>
-              <strong>Phone:</strong> {profile.phone || "Not provided"}
-            </p>
-
-            {totalUnreadCustomerMessages > 0 && (
-              <button
-                type="button"
-                className="owner-profile-unread-button"
-                onClick={openAllUnreadCustomerMessages}
-              >
-                <span className="owner-profile-unread-copy">
-                  <strong>
-                    {totalUnreadCustomerMessages} unread customer message
-                    {totalUnreadCustomerMessages === 1 ? "" : "s"}
-                  </strong>
-                  <span>Click to open all unread messages.</span>
-                </span>
-
-                <span className="owner-profile-unread-count">
-                  {totalUnreadCustomerMessages}
-                </span>
-              </button>
-            )}
-          </section>
-
           {isModerator && (
             <section className="dashboard-section" aria-labelledby="user-rewards-title">
               <div className="booking-requests-header">
@@ -3426,6 +3398,26 @@ function DashboardContent({
                 </button>
               </div>
             </div>
+
+            {totalUnreadCustomerMessages > 0 && (
+              <button
+                type="button"
+                className="owner-profile-unread-button"
+                onClick={openAllUnreadCustomerMessages}
+              >
+                <span className="owner-profile-unread-copy">
+                  <strong>
+                    {totalUnreadCustomerMessages} unread customer message
+                    {totalUnreadCustomerMessages === 1 ? "" : "s"}
+                  </strong>
+                  <span>Click to open all unread messages.</span>
+                </span>
+
+                <span className="owner-profile-unread-count">
+                  {totalUnreadCustomerMessages}
+                </span>
+              </button>
+            )}
 
             {openBookingRequests.length === 0 ? (
               <p>There are no open booking requests.</p>

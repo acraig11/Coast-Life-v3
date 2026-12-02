@@ -6,7 +6,7 @@ import "@aws-amplify/ui-react/styles.css";
 import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../../amplify/data/resource";
 import outputs from "../../amplify_outputs.json";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 const client = generateClient<Schema>();
 
 type UserProfile = Schema["UserProfile"]["type"];
@@ -86,7 +86,8 @@ function UserDashboard() {
   const [isSaving, setIsSaving] = useState(false);
 
   const [message, setMessage] = useState("");
-const navigate = useNavigate();
+  const navigate = useNavigate();
+  const { state } = useLocation();
   useEffect(() => {
     void loadProfile();
   }, []);
@@ -1184,7 +1185,19 @@ const navigate = useNavigate();
   return (
     <main style={styles.page}>
       <section style={styles.hero}>
-        <div style={styles.memberLabel}>Coast Life Member</div>
+        <div style={styles.profileHeader}>
+          <div style={styles.memberLabel}>Coast Life Member</div>
+          {state?.fromOwnerDashboard === true && (
+            <button
+              type="button"
+              aria-label="Close profile"
+              onClick={() => navigate(-1)}
+              style={styles.closeProfileButton}
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          )}
+        </div>
 
         <h1 style={styles.heroTitle}>{displayName}</h1>
 
@@ -2174,6 +2187,29 @@ const styles = {
     borderRadius: 22,
     background: "linear-gradient(135deg, #007aff, #00a8ff)",
     boxShadow: "0 12px 30px rgba(0,122,255,.25)",
+  },
+
+  profileHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+
+  closeProfileButton: {
+    display: "grid",
+    placeItems: "center",
+    flexShrink: 0,
+    width: 44,
+    height: 44,
+    padding: 0,
+    border: "1px solid #fff",
+    borderRadius: "50%",
+    background: "#fff",
+    color: "#0756ae",
+    fontSize: 28,
+    lineHeight: 1,
+    cursor: "pointer",
   },
 
   memberLabel: {

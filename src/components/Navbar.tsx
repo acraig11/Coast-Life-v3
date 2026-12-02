@@ -103,6 +103,12 @@ function Navbar() {
     }
   }
 
+  const profileLabel = isModerator
+    ? "Moderator Profile"
+    : isOwner
+      ? "Owner Profile"
+      : "User Profile";
+
   return (
     <header className="coast-header">
       <div className="coast-header__inner">
@@ -128,15 +134,9 @@ function Navbar() {
           </NavLink>
 
           {!isCheckingAuth && loggedIn && (
-            <Link className="nav-link" to="/user">
-              User Dashboard
-            </Link>
-          )}
-
-          {!isCheckingAuth && loggedIn && isOwner && (
-            <Link className="nav-link" to="/owner">
-              {isModerator ? "Moderator Dashboard" : "Experience-Owner Dashboard"}
-            </Link>
+            <NavLink className="nav-link" to={isOwner ? "/owner" : "/user"}>
+              {profileLabel}
+            </NavLink>
           )}
 
           {!isCheckingAuth &&

@@ -19,6 +19,12 @@
   padding: 24px;
   margin-bottom: 24px;
 }
+.owner-dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 .dashboard-section {
   padding: 24px;
   margin-bottom: 24px;
