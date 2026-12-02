@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { FaCompass, FaEnvelope, FaGift, FaHome, FaUser } from "react-icons/fa";
 import { getCurrentUser, signOut } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
 import { generateClient } from "aws-amplify/data";
@@ -10,9 +11,8 @@ const client = generateClient<Schema>();
 const MODERATOR_USER_ID =
   "14588428-20f1-706f-f6d7-308f21156444";
 
-function Navbar() {
+function Navbar({ isIOS }: { isIOS: boolean }) {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [isModerator, setIsModerator] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
@@ -31,7 +31,6 @@ function Navbar() {
 
         case "signedOut":
           setLoggedIn(false);
-          setIsModerator(false);
           setIsOwner(false);
           setIsCheckingAuth(false);
           break;
@@ -50,7 +49,6 @@ function Navbar() {
       setLoggedIn(true);
 
       const moderator = currentUser.userId === MODERATOR_USER_ID;
-      setIsModerator(moderator);
 
       if (moderator) {
         setIsOwner(true);
@@ -84,7 +82,6 @@ function Navbar() {
       );
     } catch {
       setLoggedIn(false);
-      setIsModerator(false);
       setIsOwner(false);
     } finally {
       setIsCheckingAuth(false);
@@ -95,7 +92,6 @@ function Navbar() {
     try {
       await signOut();
       setLoggedIn(false);
-      setIsModerator(false);
       setIsOwner(false);
       navigate("/");
     } catch (error) {
@@ -103,11 +99,15 @@ function Navbar() {
     }
   }
 
-  const profileLabel = isModerator
-    ? "Moderator Profile"
-    : isOwner
-      ? "Owner Profile"
-      : "User Profile";
+  const logoutButton = !isCheckingAuth && loggedIn && (
+    <button
+      className="nav-link coast-header__logout"
+      type="button"
+      onClick={handleLogout}
+    >
+      Logout
+    </button>
+  );
 
   return (
     <header className="coast-header">
@@ -118,45 +118,39 @@ function Navbar() {
 
         <nav className="coast-header__nav" aria-label="Main navigation">
           <NavLink className="nav-link" to="/" end>
+            {isIOS && <FaHome aria-hidden="true" />}
             Home
           </NavLink>
 
           <NavLink className="nav-link" to="/contact">
+            {isIOS && <FaEnvelope aria-hidden="true" />}
             Contact
           </NavLink>
 
           <NavLink className="nav-link" to="/booking">
+            {isIOS && <FaCompass aria-hidden="true" />}
             Experiences
           </NavLink>
 
           <NavLink className="nav-link" to="/freeMerchandise">
-            Free Merchandise
+            {isIOS && <FaGift aria-hidden="true" />}
+            {isIOS ? "Merch" : "Free Merchandise"}
           </NavLink>
 
-          {!isCheckingAuth && loggedIn && (
-            <NavLink className="nav-link" to={isOwner ? "/owner" : "/user"}>
-              {profileLabel}
+          {!isCheckingAuth && (
+            <NavLink
+              className="nav-link"
+              to={loggedIn ? (isOwner ? "/owner" : "/user") : "/login"}
+            >
+              {isIOS && <FaUser aria-hidden="true" />}
+              {loggedIn ? "Profile" : "Login"}
             </NavLink>
           )}
 
-          {!isCheckingAuth &&
-            (loggedIn ? (
-              <Link
-                className="nav-link"
-                to="/"
-                onClick={async (event) => {
-                  event.preventDefault();
-                  await handleLogout();
-                }}
-              >
-                Logout
-              </Link>
-            ) : (
-              <Link className="nav-link" to="/login">
-                Login
-              </Link>
-            ))}
+          {!isIOS && logoutButton}
         </nav>
+
+        {isIOS && logoutButton}
       </div>
     </header>
   );

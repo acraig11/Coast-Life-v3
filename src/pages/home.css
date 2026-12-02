@@ -149,6 +149,34 @@
   display: block;
 }
 
+.coast-home__video-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.coast-home__video-preview img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coast-home__video-play {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 999px;
+  background: #12303d;
+  color: #fff;
+  font-weight: 700;
+}
+
 .coast-home .social-page {
   border: 1px solid var(--coast-line);
   background: #f4f9f8;

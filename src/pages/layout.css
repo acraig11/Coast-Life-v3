@@ -34,3 +34,11 @@
   outline-offset: 3px;
   outline: 2px solid #007e77;
 }
+
+.site-layout--ios {
+  --coast-tab-height: 64px;
+  --coast-tab-offset: calc(var(--coast-tab-height) + 1px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    var(--coast-tab-offset) env(safe-area-inset-left);
+}

@@ -7,13 +7,16 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ios:sync": "npm run build && cap sync ios"
   },
   "dependencies": {
     "@aws-amplify/ui-react": "^6.15.4",
     "@aws-sdk/client-cognito-identity-provider": "^3.1102.0",
     "@aws-sdk/client-dynamodb": "^3.1102.0",
     "@aws-sdk/lib-dynamodb": "^3.1102.0",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
     "@emailjs/browser": "^4.4.1",
     "@fullcalendar/react": "^7.0.1",
     "@stripe/connect-js": "^3.4.6",
@@ -31,6 +34,7 @@
   "devDependencies": {
     "@aws-amplify/backend": "^1.23.0",
     "@aws-amplify/backend-cli": "^1.8.3",
+    "@capacitor/cli": "^8.6.3",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

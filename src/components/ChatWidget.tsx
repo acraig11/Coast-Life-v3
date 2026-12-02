@@ -119,7 +119,7 @@ export default function ChatWidget() {
         style={{
           position: "fixed",
           right: 18,
-          bottom: 18,
+          bottom: "calc(18px + var(--coast-tab-offset, 0px))",
           width: 56,
           height: 56,
           borderRadius: 999,
@@ -148,11 +148,11 @@ export default function ChatWidget() {
           style={{
             position: "fixed",
             right: 18,
-            bottom: 84,
+            bottom: "calc(84px + var(--coast-tab-offset, 0px))",
             width: 340,
             maxWidth: "calc(100vw - 36px)",
             height: 440,
-            maxHeight: "calc(100vh - 140px)",
+            maxHeight: "calc(100vh - 140px - var(--coast-tab-offset, 0px))",
             background: "#fff",
             border: "1px solid #ddd",
             borderRadius: 16,

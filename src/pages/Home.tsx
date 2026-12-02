@@ -1,7 +1,8 @@
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useEffect, useState } from "react";
 import SocialMedia from "../components/SocialMedia";
 import { Link } from "react-router-dom";
-import { FaGolfBall, FaShip, FaFish, FaCompass } from "react-icons/fa";
+import { FaGolfBall, FaShip, FaFish, FaCompass, FaPlay } from "react-icons/fa";
 import "./home.css";
 
 const quickLinks = [
@@ -11,11 +12,50 @@ const quickLinks = [
   { label: "Other Experiences", to: "/booking?", Icon: FaCompass },
 ];
 
-function Video({ url, title }: { url: string; title: string }) {
+type YouTubeVideo = {
+  id: string;
+  embedUrl: string;
+};
+
+const YouTubePlayer = registerPlugin<{
+  open(options: { videoId: string }): Promise<void>;
+}>("YouTubePlayer");
+
+function Video({ video, title }: { video: YouTubeVideo; title: string }) {
+  if (Capacitor.getPlatform() === "ios") {
+    const watchUrl = `https://www.youtube.com/watch?v=${video.id}`;
+
+    return (
+      <a
+        className="coast-home__video coast-home__video-preview"
+        href={watchUrl}
+        aria-label={`Play ${title}`}
+        onClick={async (event) => {
+          event.preventDefault();
+          try {
+            await YouTubePlayer.open({ videoId: video.id });
+          } catch {
+            window.location.assign(watchUrl);
+          }
+        }}
+      >
+        <img
+          src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`}
+          alt=""
+          loading="lazy"
+        />
+        <span className="coast-home__video-play">
+          <FaPlay aria-hidden="true" />
+          Play video
+        </span>
+      </a>
+    );
+  }
+
   return (
     <iframe
       className="coast-home__video"
-      src={url}
+      src={video.embedUrl}
       title={title}
       loading="lazy"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -24,50 +64,45 @@ function Video({ url, title }: { url: string; title: string }) {
   );
 }
 
-/**
- * Fetch a YouTube embed URL from a GitHub raw text file
- */
-async function fetchYoutubeEmbedUrl(rawUrl: string): Promise<string | null> {
+async function fetchYouTubeVideo(rawUrl: string): Promise<YouTubeVideo | null> {
   try {
-    //console.log("Fetching from GitHub URL:", rawUrl);
-
-    const res = await fetch(`${rawUrl}?t=${Date.now()}`, {
+    const response = await fetch(`${rawUrl}?t=${Date.now()}`, {
       cache: "no-store",
     });
-
-    //console.log("GitHub response status:", res.status, res.statusText);
-
-    if (!res.ok) {
-      console.error("Failed to fetch video URL:", res.status);
+    if (!response.ok) {
+      console.error("Failed to fetch video URL:", response.status);
       return null;
     }
 
-    const text = await res.text();
-    //console.log("Raw response text from GitHub:", text);
+    const url = new URL((await response.text()).trim());
+    if (url.protocol !== "https:") return null;
 
-    const trimmed = text.trim();
-    //console.log("Trimmed text:", trimmed);
+    const [, page, pathId] = url.pathname.split("/");
+    let id: string | null = null;
 
-    // basic safety check
-    if (!trimmed.includes("youtube.com")) {
-      console.warn("Text does not include youtube.com");
-      return null;
+    if (url.hostname === "youtu.be") {
+      id = page;
+    } else if (
+      ["www.youtube.com", "youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(url.hostname)
+    ) {
+      if (page === "watch") id = url.searchParams.get("v");
+      if (page === "shorts" || page === "embed") id = pathId;
     }
 
-    // convert shorts → embed
-    if (trimmed.includes("youtube.com/shorts/")) {
-      const id = trimmed.split("/shorts/")[1]?.split("?")[0];
-      return id ? `https://www.youtube.com/embed/${id}` : null;
-    }
+    if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
 
-    return trimmed;
-  } catch (err) {
-    console.error("Error fetching video URL:", err);
+    return {
+      id,
+      embedUrl: page === "embed"
+        ? url.href
+        : `https://www.youtube.com/embed/${id}`,
+    };
+  } catch (error) {
+    console.error("Error fetching video URL:", error);
     return null;
   }
 }
 
-// ✅ Two separate GitHub sources (create a 2nd file in the repo)
 const VIDEO_SOURCE_1 =
   "https://raw.githubusercontent.com/acraig11/coast-life-user-content/main/reels.txt";
 
@@ -75,19 +110,12 @@ const VIDEO_SOURCE_2 =
   "https://raw.githubusercontent.com/acraig11/coast-life-user-content/main/Reels2.txt";
 
 export default function Home() {
-  const [videoUrl1, setVideoUrl1] = useState<string | null>(null);
-  const [videoUrl2, setVideoUrl2] = useState<string | null>(null);
+  const [video1, setVideo1] = useState<YouTubeVideo | null>(null);
+  const [video2, setVideo2] = useState<YouTubeVideo | null>(null);
 
   useEffect(() => {
-    fetchYoutubeEmbedUrl(VIDEO_SOURCE_1).then((url) => {
-      //console.log("Final videoUrl1 being set:", url);
-      setVideoUrl1(url);
-    });
-
-    fetchYoutubeEmbedUrl(VIDEO_SOURCE_2).then((url) => {
-      //console.log("Final videoUrl2 being set:", url);
-      setVideoUrl2(url);
-    });
+    void fetchYouTubeVideo(VIDEO_SOURCE_1).then(setVideo1);
+    void fetchYouTubeVideo(VIDEO_SOURCE_2).then(setVideo2);
   }, []);
 
   return (
@@ -118,8 +146,8 @@ export default function Home() {
       <section className="coast-home__entertainment" aria-labelledby="coast-home-entertainment">
         <h2 id="coast-home-entertainment">Entertainment Content</h2>
         <div className="coast-home__video-grid">
-          {videoUrl1 && <Video url={videoUrl1} title="Featured Video 1" />}
-          {videoUrl2 && <Video url={videoUrl2} title="Featured Video 2" />}
+          {video1 && <Video video={video1} title="Featured Video 1" />}
+          {video2 && <Video video={video2} title="Featured Video 2" />}
         </div>
       </section>
       <SocialMedia />
