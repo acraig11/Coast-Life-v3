@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { Capacitor } from "@capacitor/core";
 import { Authenticator } from "@aws-amplify/ui-react";
 import { useNavigate } from "react-router-dom";
 import "@aws-amplify/ui-react/styles.css";
@@ -9,11 +10,13 @@ import type { Schema } from "../../amplify/data/resource";
 import outputs from "../../amplify_outputs.json";
 import "./OwnerDashboard.css";
 import "./OwnerBookingRequests.css";
-import { loadConnectAndInitialize } from "@stripe/connect-js";
+import { loadConnectAndInitialize } from "@stripe/connect-js/pure";
 import {
   ConnectAccountOnboarding,
   ConnectComponentsProvider,
 } from "@stripe/react-connect-js";
+const OWNER_WEB_URL = "https://coast-life-v3.onrender.com/owner";
+
 type RewardsReportState =
   | { status: "loading" }
   | { status: "error" }
@@ -647,12 +650,14 @@ function DashboardContent({
       ? lastError
       : new Error("Could not authenticate Stripe Connect.");
   }
-  const stripeConnectInstance = useRef(
-    loadConnectAndInitialize({
-      publishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY,
-      fetchClientSecret: fetchStripeConnectClientSecret,
-    }),
-  ).current;
+  const [stripeConnectInstance] = useState(() =>
+    Capacitor.isNativePlatform()
+      ? null
+      : loadConnectAndInitialize({
+          publishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY,
+          fetchClientSecret: fetchStripeConnectClientSecret,
+        }),
+  );
   async function loadDashboard() {
     //console.log("loadDashboard started");
     setIsLoading(true);
@@ -2992,48 +2997,65 @@ function DashboardContent({
             payments to your connected merchant account.
           </p>
 
-          <div
-            style={{
-              marginTop: 20,
-              padding: 20,
-              border: "1px solid #dbe2ea",
-              borderRadius: 14,
-              background: "#ffffff",
-            }}
-          >
-            <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
-              <ConnectAccountOnboarding
-                onExit={() => {
-                  void (async () => {
-                    try {
-                      setStripeSetupState("CHECKING");
-                      setStripeSetupError("");
+          {stripeConnectInstance ? (
+            <div
+              style={{
+                marginTop: 20,
+                padding: 20,
+                border: "1px solid #dbe2ea",
+                borderRadius: 14,
+                background: "#ffffff",
+              }}
+            >
+              <ConnectComponentsProvider connectInstance={stripeConnectInstance}>
+                <ConnectAccountOnboarding
+                  onExit={() => {
+                    void (async () => {
+                      try {
+                        setStripeSetupState("CHECKING");
+                        setStripeSetupError("");
 
-                      const status = await waitForStripeAccountStatus(12, 1000);
+                        const status = await waitForStripeAccountStatus(12, 1000);
 
-                      if (status.ready) {
-                        setShowStripeOnboarding(false);
-                        setStripeSetupState("ACTIVE");
+                        if (status.ready) {
+                          setShowStripeOnboarding(false);
+                          setStripeSetupState("ACTIVE");
 
+                          await loadDashboard();
+                          return;
+                        }
+
+                        await ensureStripeSetup();
                         await loadDashboard();
-                        return;
+                      } catch (error: unknown) {
+                        console.error(
+                          "Could not refresh Stripe status after onboarding:",
+                          error,
+                        );
+
+                        await ensureStripeSetup();
                       }
-
-                      await ensureStripeSetup();
-                      await loadDashboard();
-                    } catch (error: unknown) {
-                      console.error(
-                        "Could not refresh Stripe status after onboarding:",
-                        error,
-                      );
-
-                      await ensureStripeSetup();
-                    }
-                  })();
-                }}
-              />
-            </ConnectComponentsProvider>
-          </div>
+                    })();
+                  }}
+                />
+              </ConnectComponentsProvider>
+            </div>
+          ) : (
+            <div>
+              <p>
+                Sign in with the same Coast Life account in your browser to
+                complete Stripe setup, then return here.
+              </p>
+              <a
+                className="primary-button stripe-onboarding-link"
+                href={OWNER_WEB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Stripe setup in browser
+              </a>
+            </div>
+          )}
         </section>
       )}
 

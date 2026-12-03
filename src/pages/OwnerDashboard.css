@@ -190,6 +190,12 @@
   background: #175cd3;
   color: #fff;
 }
+.stripe-onboarding-link {
+  display: inline-block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}
 .secondary-button {
   border: 1px solid #c9d2da;
   background: #fff;
