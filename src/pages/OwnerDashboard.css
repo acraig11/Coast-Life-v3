@@ -581,3 +581,52 @@
   border-bottom: 1px solid #e2e8f0;
   text-align: left;
 }
+
+.delete-experience-dialog {
+  box-sizing: border-box;
+  width: min(27rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  color: #1e293b;
+}
+
+.delete-experience-dialog::backdrop {
+  background: rgb(15 23 42 / 55%);
+}
+
+.delete-experience-dialog h2 {
+  margin-top: 0;
+}
+
+.delete-experience-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.delete-experience-dialog-actions button {
+  flex: 1;
+  min-width: min(100%, 8rem);
+  width: auto;
+}
+
+.delete-experience-confirm {
+  padding: 11px 18px;
+  border: 1px solid #b91c1c;
+  border-radius: 9px;
+  background: #b91c1c;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.delete-experience-dialog-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.delete-experience-error {
+  color: #b91c1c;
+}

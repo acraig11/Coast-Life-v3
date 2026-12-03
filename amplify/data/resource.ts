@@ -42,6 +42,7 @@ const schema = a
         stripeOnboardingComplete: a.boolean().default(false),
         stripeChargesEnabled: a.boolean().default(false),
         stripePayoutsEnabled: a.boolean().default(false),
+        initialExperienceHandled: a.boolean(),
 
         experiences: a.hasMany("Experience", "ownerProfileId"),
         bookings: a.hasMany("Booking", "ownerProfileId"),

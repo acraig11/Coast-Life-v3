@@ -275,6 +275,13 @@
               "isRequired": false,
               "attributes": []
             },
+            "initialExperienceHandled": {
+              "name": "initialExperienceHandled",
+              "isArray": false,
+              "type": "Boolean",
+              "isRequired": false,
+              "attributes": []
+            },
             "experiences": {
               "name": "experiences",
               "isArray": true,

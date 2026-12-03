@@ -392,6 +392,9 @@ function DashboardContent({
     OwnerAccessRequest[]
   >([]);
   const rewardsReportDialog = useRef<HTMLDialogElement>(null);
+  const deleteExperienceDialog = useRef<HTMLDialogElement>(null);
+  const [experienceToDelete, setExperienceToDelete] = useState<Experience | null>(null);
+  const [deleteExperienceError, setDeleteExperienceError] = useState("");
   const rewardsReportRequestId = useRef(0);
   const [rewardsReport, setRewardsReport] = useState<RewardsReportState>({
     status: "loading",
@@ -957,33 +960,13 @@ function DashboardContent({
 
       let allExperiences = [...experienceResult.data];
 
-      /*
-       * First approved partner experience
-       *
-       * The partner request represents ONE initial experience only.
-       * Additional experiences are created later from the Owner Dashboard.
-       *
-       * This runs while the newly approved owner is signed in, after their
-       * ExperienceOwnerProfile has been created/loaded. If that profile does
-       * not yet own any experiences, create the initial experience from the
-       * approved OwnerAccessRequest.
-       *
-       * Using "no existing experiences for this profile" makes this safe to
-       * run again when the dashboard reloads without creating duplicates.
-       */
+      // Publish the initial listing once, when the approved owner's Stripe account is ready.
       if (
         currentProfile &&
+        !currentProfile.initialExperienceHandled &&
         !moderator &&
         latestAccessRequest?.status === "APPROVED"
       ) {
-        /*
-         * Do not publish/create the owner's initial experience until Stripe
-         * says the connected account is fully ready to accept payments.
-         *
-         * When onboarding finishes, ConnectAccountOnboarding.onExit calls
-         * loadDashboard() again. At that point this check will pass and the
-         * initial experience will be created automatically.
-         */
         const stripeStatus = await fetchStripeAccountStatus();
 
         if (!stripeStatus.ready) {
@@ -1014,14 +997,15 @@ function DashboardContent({
           const normalizedLocation = initialExperienceLocation.toLowerCase();
           const normalizedName = initialExperienceName.toLowerCase();
 
-          const existingInitialExperience = allExperiences.find(
-            (experience) =>
-              experience.ownerProfileId === currentProfile.id &&
-              (experience.experienceType?.trim().toLowerCase() ?? "") ===
+          const matchesInitialExperience = (experience: Experience) =>
+            experience.ownerProfileId === currentProfile.id &&
+            (experience.ownerAccessRequestId === latestAccessRequest.id ||
+              ((experience.experienceType?.trim().toLowerCase() ?? "") ===
                 normalizedType &&
-              experience.location.trim().toLowerCase() === normalizedLocation &&
-              experience.name.trim().toLowerCase() === normalizedName,
-          );
+                experience.location.trim().toLowerCase() === normalizedLocation &&
+                experience.name.trim().toLowerCase() === normalizedName));
+
+          const existingInitialExperience = allExperiences.some(matchesInitialExperience);
 
           if (existingInitialExperience) {
             /*console.log(
@@ -1064,17 +1048,16 @@ function DashboardContent({
               }
 
               const duplicateFoundImmediatelyBeforeCreate =
-                latestOwnerExperienceResult.data.some(
-                  (experience) =>
-                    experience.ownerProfileId === currentProfile.id &&
-                    (experience.experienceType?.trim().toLowerCase() ?? "") ===
-                      normalizedType &&
-                    experience.location.trim().toLowerCase() ===
-                      normalizedLocation &&
-                    experience.name.trim().toLowerCase() === normalizedName,
-                );
+                latestOwnerExperienceResult.data.some(matchesInitialExperience);
 
-              if (duplicateFoundImmediatelyBeforeCreate) {
+              const latestProfile = await client.models.ExperienceOwnerProfile.get({
+                id: currentProfile.id,
+              });
+              if (latestProfile.errors?.length || !latestProfile.data) {
+                throw new Error("Could not verify whether the initial experience had already been created.");
+              }
+
+              if (duplicateFoundImmediatelyBeforeCreate || latestProfile.data.initialExperienceHandled) {
                 /*console.log(
                   "Initial approved experience was created by another dashboard load. Skipping duplicate create.",
                 );*/
@@ -1125,6 +1108,7 @@ function DashboardContent({
                         latestAccessRequest.estimatedPrice ?? undefined,
                       imageUrl: publicExperienceImagePath,
                       ownerProfileId: currentProfile.id,
+                      ownerAccessRequestId: latestAccessRequest.id,
                       ownerEmail: currentProfile.email,
                     } as any);
 
@@ -1171,6 +1155,10 @@ function DashboardContent({
                 latestAccessRequest.id,
               );
             }
+          }
+
+          if (allExperiences.some(matchesInitialExperience)) {
+            await rememberInitialExperience(currentProfile.id);
           }
         }
       }
@@ -1658,18 +1646,41 @@ function DashboardContent({
     }
   }
 
-  async function deleteExperience(experience: Experience) {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${experience.name}"?`,
+  async function rememberInitialExperience(ownerProfileId: string) {
+    const update = {
+      id: ownerProfileId,
+      initialExperienceHandled: true,
+    } satisfies Pick<OwnerProfile, "id" | "initialExperienceHandled">;
+    const result = await client.models.ExperienceOwnerProfile.update(
+      update as unknown as Parameters<typeof client.models.ExperienceOwnerProfile.update>[0],
     );
-
-    if (!confirmed) {
-      return;
+    if (result.errors?.length || !result.data) {
+      throw new Error("Could not save the initial listing status. Please try again.");
     }
 
+    setProfile((current) =>
+      current?.id === ownerProfileId
+        ? { ...current, initialExperienceHandled: true }
+        : current,
+    );
+  }
+
+  function confirmExperienceDeletion(experience: Experience) {
+    setExperienceToDelete(experience);
+    setDeleteExperienceError("");
+    deleteExperienceDialog.current?.showModal();
+  }
+
+  async function deleteExperience(experience: Experience) {
     try {
       setDeletingexperienceId(experience.id);
       setMessage("");
+      setDeleteExperienceError("");
+
+      // Record legacy listings as handled before deleting, so reload cannot recreate them.
+      if (profile?.id === experience.ownerProfileId && !profile.initialExperienceHandled) {
+        await rememberInitialExperience(profile.id);
+      }
 
       const result = await client.models.Experience.delete({
         id: experience.id,
@@ -1677,6 +1688,10 @@ function DashboardContent({
 
       if (result.errors?.length) {
         throw new Error(result.errors.map((error) => error.message).join(", "));
+      }
+
+      if (!result.data) {
+        throw new Error("The experience could not be deleted. Refresh the dashboard and try again.");
       }
 
       setexperiences((currentexperiences) =>
@@ -1699,10 +1714,11 @@ function DashboardContent({
       }
 
       setMessage(`"${experience.name}" was deleted.`);
+      deleteExperienceDialog.current?.close();
     } catch (error) {
       console.error("Could not delete experience:", error);
 
-      setMessage(
+      setDeleteExperienceError(
         error instanceof Error
           ? error.message
           : "Could not delete the experience.",
@@ -3942,7 +3958,7 @@ function DashboardContent({
                               : "pointer",
                         }}
                         onClick={() => {
-                          void deleteExperience(experience);
+                          confirmExperienceDeletion(experience);
                         }}
                         disabled={deletingexperienceId === experience.id}
                         aria-label={`Delete ${experience.name}`}
@@ -4305,6 +4321,50 @@ function DashboardContent({
           </section>
         </div>
       )}
+
+      <dialog
+        ref={deleteExperienceDialog}
+        className="delete-experience-dialog"
+        aria-labelledby="delete-experience-title"
+        aria-describedby="delete-experience-description"
+        onCancel={(event) => {
+          if (deletingexperienceId) event.preventDefault();
+        }}
+        onClose={() => {
+          setExperienceToDelete(null);
+          setDeleteExperienceError("");
+        }}
+      >
+        <h2 id="delete-experience-title">Delete experience?</h2>
+        <p id="delete-experience-description">
+          Delete “{experienceToDelete?.name}”? This action can’t be undone.
+        </p>
+        {deleteExperienceError && (
+          <p className="delete-experience-error" role="alert">
+            {deleteExperienceError}
+          </p>
+        )}
+        <form method="dialog" className="delete-experience-dialog-actions">
+          <button
+            type="submit"
+            className="secondary-button"
+            disabled={Boolean(deletingexperienceId)}
+            autoFocus
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="delete-experience-confirm"
+            disabled={Boolean(deletingexperienceId)}
+            onClick={() => {
+              if (experienceToDelete) void deleteExperience(experienceToDelete);
+            }}
+          >
+            {deletingexperienceId ? "Deleting…" : "Delete Experience"}
+          </button>
+        </form>
+      </dialog>
 
       {isModerator && (
         <dialog
