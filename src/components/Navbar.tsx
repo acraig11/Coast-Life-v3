@@ -244,14 +244,23 @@ function Navbar({ isIOS }: { isIOS: boolean }) {
             {isIOS ? "Merch" : "Free Merchandise"}
           </NavLink>
 
-          {isIOS && !isCheckingAuth && (
-            <NavLink
-              className="nav-link"
-              to={user ? profilePath : "/login"}
-            >
-              <FaUser aria-hidden="true" />
-              {user ? "Profile" : "Sign In"}
-            </NavLink>
+          {isIOS && (
+            user && !isCheckingAuth ? (
+              <NavLink className="nav-link" to={profilePath}>
+                <FaUser aria-hidden="true" />
+                Profile
+              </NavLink>
+            ) : (
+              <button
+                type="button"
+                className="nav-link"
+                disabled={isCheckingAuth}
+                onClick={() => window.alert("Sign in to view profile")}
+              >
+                <FaUser aria-hidden="true" />
+                Profile
+              </button>
+            )
           )}
         </nav>
 
