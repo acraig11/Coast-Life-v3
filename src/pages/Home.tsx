@@ -112,9 +112,10 @@ const VIDEO_SOURCE_2 =
 
 function Sponsor() {
   const [showLogo, setShowLogo] = useState(true);
-  const [showQr, setShowQr] = useState(true);
+ 
 
-  if (!showLogo && !showQr) return null;
+  
+  
 
   return (
     <div className="coast-home__sponsor">
@@ -167,7 +168,7 @@ export default function Home() {
       </nav>
 
       <section className="coast-home__entertainment" aria-labelledby="coast-home-entertainment">
-        <h2 id="coast-home-entertainment">Entertainment Content presented by <i style={{ fontStyle: "italic" }}>Strictly Friendly</i></h2>
+        <h2 id="coast-home-entertainment">Entertainment Content presented by{Capacitor.getPlatform() === "ios" ? <br /> : " "}<i style={{ fontStyle: "italic" }}>Strictly Friendly</i></h2>
         <div className="coast-home__video-grid">
           {video1 && <Video video={video1} title="Featured Video 1" />}
           {video2 && <Video video={video2} title="Featured Video 2" />}
