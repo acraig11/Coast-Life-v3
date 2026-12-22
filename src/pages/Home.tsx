@@ -4,6 +4,7 @@ import SocialMedia from "../components/SocialMedia";
 import { Link } from "react-router-dom";
 import { FaGolfBall, FaShip, FaFish, FaCompass, FaPlay } from "react-icons/fa";
 import "./home.css";
+import "./home-sponsor.css";
 
 const quickLinks = [
   { label: "Golf", to: "/booking?experience=Golf", Icon: FaGolfBall },
@@ -109,6 +110,28 @@ const VIDEO_SOURCE_1 =
 const VIDEO_SOURCE_2 =
   "https://raw.githubusercontent.com/acraig11/coast-life-user-content/main/Reels2.txt";
 
+function Sponsor() {
+  const [showLogo, setShowLogo] = useState(true);
+  const [showQr, setShowQr] = useState(true);
+
+  if (!showLogo && !showQr) return null;
+
+  return (
+    <div className="coast-home__sponsor">
+      {showLogo && (
+        <img
+          className="coast-home__sponsor-logo"
+          src="/images/strictly-friendly-logo.png"
+          alt="Strictly Friendly"
+          loading="lazy"
+          onError={() => setShowLogo(false)}
+        />
+      )}
+      
+    </div>
+  );
+}
+
 export default function Home() {
   const [video1, setVideo1] = useState<YouTubeVideo | null>(null);
   const [video2, setVideo2] = useState<YouTubeVideo | null>(null);
@@ -144,11 +167,12 @@ export default function Home() {
       </nav>
 
       <section className="coast-home__entertainment" aria-labelledby="coast-home-entertainment">
-        <h2 id="coast-home-entertainment">Entertainment Content</h2>
+        <h2 id="coast-home-entertainment">Entertainment Content presented by <i style={{ fontStyle: "italic" }}>Strictly Friendly</i></h2>
         <div className="coast-home__video-grid">
           {video1 && <Video video={video1} title="Featured Video 1" />}
           {video2 && <Video video={video2} title="Featured Video 2" />}
         </div>
+        <Sponsor />
       </section>
       <SocialMedia />
     </div>
