@@ -112,14 +112,17 @@ const VIDEO_SOURCE_2 =
 
 function Sponsor() {
   const [showLogo, setShowLogo] = useState(true);
- 
 
-  
-  
+  if (!showLogo) return null;
 
   return (
     <div className="coast-home__sponsor">
-      {showLogo && (
+      <a
+        href="https://strictlyfriendly.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Visit Strictly Friendly (opens in a new window)"
+      >
         <img
           className="coast-home__sponsor-logo"
           src="/images/strictly-friendly-logo.png"
@@ -127,8 +130,7 @@ function Sponsor() {
           loading="lazy"
           onError={() => setShowLogo(false)}
         />
-      )}
-      
+      </a>
     </div>
   );
 }
